@@ -1,5 +1,5 @@
-// Consulta directa a la API oficial del INE (Operación IPC - Base 2025, Índice general nacional, Variación anual)
-const INE_URL = "https://servicios." + "ine.es/wstempus/js/ES/DATOS_TABLA/50902?nult=12&det=2";
+// Versión 3.0 - Detección automática de la tabla más reciente del IPC en la API oficial del INE
+const INE_BASE = "https://servicios." + "ine.es/wstempus/js/ES";
 
 const MESES = {
   1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril",
@@ -89,7 +89,6 @@ function calcular() {
 }
 
 function extraerPeriodo(item) {
-  // Prioriza Anyo y FK_Periodo oficiales del INE para evitar desfases de zona horaria
   if (item.Anyo && item.FK_Periodo && MESES[item.FK_Periodo]) {
     return {
       mes: MESES[item.FK_Periodo],
@@ -97,7 +96,7 @@ function extraerPeriodo(item) {
       orden: item.Anyo * 100 + item.FK_Periodo
     };
   }
-  const fecha = new Date(item.Fecha + 43200000); // Suma 12h para evitar desfase UTC a mes anterior
+  const fecha = new Date(item.Fecha + 43200000);
   const m = fecha.getUTCMonth() + 1;
   const y = fecha.getUTCFullYear();
   return { mes: MESES[m], anio: y, orden: y * 100 + m };
@@ -105,16 +104,30 @@ function extraerPeriodo(item) {
 
 async function cargarDatosINE() {
   try {
-    const response = await fetch(INE_URL);
-    if (!response.ok) throw new Error("Error de conexión con el INE");
-    const tablas = await response.json();
+    // 1. Consultar al INE qué tablas existen actualmente en la operación IPC
+    const resTablas = await fetch(`${INE_BASE}/TABLAS_OPERACION/IPC`);
+    if (!resTablas.ok) throw new Error("No se pudo leer el catálogo del INE");
+    const listaTablas = await resTablas.json();
 
-    // Buscar dentro de la tabla nacional la serie de "Índice general" y "Variación anual"
-    const serieGeneral = tablas.find(s =>
+    // Elegir la tabla más reciente (mayor Id) de Índices nacionales generales
+    const tablasNacionales = listaTablas
+      .filter(t => t.Nombre && t.Nombre.toLowerCase().includes("índices nacionales: general"))
+      .sort((a, b) => b.Id - a.Id);
+
+    const idTablaActual = tablasNacionales.length > 0 ? tablasNacionales[0].Id : 76123;
+
+    // 2. Descargar los últimos 12 datos de esa tabla vigente
+    const resDatos = await fetch(`${INE_BASE}/DATOS_TABLA/${idTablaActual}?nult=12&det=2`);
+    if (!resDatos.ok) throw new Error("Error descargando datos de la tabla");
+    const series = await resDatos.json();
+
+    // Filtrar exactamente el Índice General y la Variación Anual
+    const serieGeneral = series.find(s =>
       s.Nombre &&
       s.Nombre.toLowerCase().includes("general") &&
-      s.Nombre.toLowerCase().includes("variación anual")
-    ) || tablas[0];
+      s.Nombre.toLowerCase().includes("variación anual") &&
+      !s.Nombre.toLowerCase().includes("subyacente")
+    ) || series[0];
 
     if (!serieGeneral || !serieGeneral.Data) throw new Error("Serie no encontrada");
 
@@ -145,7 +158,7 @@ async function cargarDatosINE() {
 
     calcular();
   } catch (error) {
-    statusBadge.textContent = "Sin conexión directa con el INE (mostrando último dato conocido: 3,5%)";
+    statusBadge.textContent = "Sin conexión con el INE (mostrando último dato conocido: 3,5%)";
     statusBadge.className = "badge error";
     calcular();
   }
