@@ -1,12 +1,13 @@
-// Serie oficial del INE: Índice general nacional. Variación anual (últimos 12 meses)
-const INE_URL = "https://servicios." + "ine.es/wstempus/js/ES/DATOS_SERIE/IPC251856?nult=12";
+// Consulta directa a la API oficial del INE (Operación IPC - Base 2025, Índice general nacional, Variación anual)
+const INE_URL = "https://servicios." + "ine.es/wstempus/js/ES/DATOS_TABLA/50902?nult=12&det=2";
 
-const MESES = [
-  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-];
+const MESES = {
+  1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril",
+  5: "Mayo", 6: "Junio", 7: "Julio", 8: "Agosto",
+  9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre"
+};
 
-let ultimoIPC = 3.5; // Dato de respaldo por si el INE está en mantenimiento
+let ultimoIPC = 3.5; // Dato de respaldo inicial (Diciembre 2026)
 
 const amountInput = document.getElementById("amount");
 const statusBadge = document.getElementById("status-badge");
@@ -29,17 +30,15 @@ function formatEuro(num) {
   }).format(num);
 }
 
-// Calcula la ganancia BRUTA necesaria para obtener una ganancia NETA deseada tras tramos IRPF del ahorro
 function calcularBrutoDesdeNeto(netoDeseado) {
   if (netoDeseado <= 0) return { bruto: 0, impuestos: 0, tipoMaximo: 19 };
 
-  // Tramos del ahorro en España: [ancho del tramo bruto, tipo impositivo]
   const tramos = [
     { limiteBruto: 6000, tipo: 0.19 },
-    { limiteBruto: 44000, tipo: 0.21 },   // De 6.000 a 50.000
-    { limiteBruto: 150000, tipo: 0.23 },  // De 50.000 a 200.000
-    { limiteBruto: 100000, tipo: 0.27 },  // De 200.000 a 300.000
-    { limiteBruto: Infinity, tipo: 0.30 } // Más de 300.000
+    { limiteBruto: 44000, tipo: 0.21 },
+    { limiteBruto: 150000, tipo: 0.23 },
+    { limiteBruto: 100000, tipo: 0.27 },
+    { limiteBruto: Infinity, tipo: 0.30 }
   ];
 
   let netoRestante = netoDeseado;
@@ -70,18 +69,13 @@ function calcular() {
   const capital = parseFloat(amountInput.value) || 0;
   const tasa = ultimoIPC / 100;
 
-  // 1. Pérdida real de poder adquisitivo si el dinero está quieto
   const valorReal = capital / (1 + tasa);
   const perdidaPoderAdquisitivo = capital - valorReal;
-
-  // 2. Ganancia neta necesaria para mantener el poder adquisitivo
   const gananciaNetaNecesaria = capital * tasa;
 
-  // 3. Ganancia bruta necesaria teniendo en cuenta los impuestos de Hacienda
   const fiscal = calcularBrutoDesdeNeto(gananciaNetaNecesaria);
   const taeBrutaNecesaria = capital > 0 ? (fiscal.bruto / capital) * 100 : 0;
 
-  // Mostrar resultados en pantalla
   lossValueEl.textContent = `-${formatEuro(perdidaPoderAdquisitivo)}`;
   realValueEl.textContent = `Tus ${formatEuro(capital)} compran hoy como ${formatEuro(valorReal)}`;
 
@@ -94,34 +88,55 @@ function calcular() {
   taxDetailEl.textContent = `De esos ${formatEuro(fiscal.bruto)}, Hacienda se quedará ${formatEuro(fiscal.impuestos)} en impuestos y te quedarán ${formatEuro(gananciaNetaNecesaria)} limpios para empatar con la inflación.`;
 }
 
+function extraerPeriodo(item) {
+  // Prioriza Anyo y FK_Periodo oficiales del INE para evitar desfases de zona horaria
+  if (item.Anyo && item.FK_Periodo && MESES[item.FK_Periodo]) {
+    return {
+      mes: MESES[item.FK_Periodo],
+      anio: item.Anyo,
+      orden: item.Anyo * 100 + item.FK_Periodo
+    };
+  }
+  const fecha = new Date(item.Fecha + 43200000); // Suma 12h para evitar desfase UTC a mes anterior
+  const m = fecha.getUTCMonth() + 1;
+  const y = fecha.getUTCFullYear();
+  return { mes: MESES[m], anio: y, orden: y * 100 + m };
+}
+
 async function cargarDatosINE() {
   try {
     const response = await fetch(INE_URL);
     if (!response.ok) throw new Error("Error de conexión con el INE");
-    const json = await response.json();
+    const tablas = await response.json();
 
-    // Ordenar del mes más reciente al más antiguo
-    const datos = json.Data.sort((a, b) => b.Fecha - a.Fecha);
+    // Buscar dentro de la tabla nacional la serie de "Índice general" y "Variación anual"
+    const serieGeneral = tablas.find(s =>
+      s.Nombre &&
+      s.Nombre.toLowerCase().includes("general") &&
+      s.Nombre.toLowerCase().includes("variación anual")
+    ) || tablas[0];
+
+    if (!serieGeneral || !serieGeneral.Data) throw new Error("Serie no encontrada");
+
+    const datos = serieGeneral.Data
+      .map(d => ({ ...d, infoPeriodo: extraerPeriodo(d) }))
+      .sort((a, b) => b.infoPeriodo.orden - a.infoPeriodo.orden);
 
     if (datos.length > 0) {
       ultimoIPC = datos[0].Valor;
-      const fechaReciente = new Date(datos[0].Fecha);
-      const mesNombre = MESES[fechaReciente.getUTCMonth()];
-      const anio = fechaReciente.getUTCFullYear();
-
-      statusBadge.textContent = `Dato oficial INE: ${ultimoIPC.toFixed(1).replace(".", ",")}% (${mesNombre} ${anio})`;
+      const p = datos[0].infoPeriodo;
+      statusBadge.textContent = `Dato oficial INE: ${ultimoIPC.toFixed(1).replace(".", ",")}% (${p.mes} ${p.anio})`;
       statusBadge.className = "badge ok";
     }
 
     tableBodyEl.innerHTML = "";
     datos.forEach(item => {
-      const fecha = new Date(item.Fecha);
-      const periodo = `${MESES[fecha.getUTCMonth()]} ${fecha.getUTCFullYear()}`;
+      const p = item.infoPeriodo;
       const valor = `${item.Valor.toFixed(1).replace(".", ",")} %`;
       const estado = item.Secreto ? "Adelantado" : "Definitivo";
 
       const row = `<tr>
-        <td><strong>${periodo}</strong></td>
+        <td><strong>${p.mes} ${p.anio}</strong></td>
         <td>${valor}</td>
         <td>${estado}</td>
       </tr>`;
@@ -130,7 +145,7 @@ async function cargarDatosINE() {
 
     calcular();
   } catch (error) {
-    statusBadge.textContent = "Modo sin conexión: usando último dato guardado (3,5%)";
+    statusBadge.textContent = "Sin conexión directa con el INE (mostrando último dato conocido: 3,5%)";
     statusBadge.className = "badge error";
     calcular();
   }
