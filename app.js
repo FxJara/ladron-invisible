@@ -156,14 +156,14 @@ function dibujarGraficoNativo(datos) {
     const val = minVal + (rango * i) / pasos;
     const y = padTop + plotH - (plotH * i) / pasos;
 
-    ctx.strokeStyle = "#e2e8f0";
+    ctx.strokeStyle = "#334155";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padLeft, y);
     ctx.lineTo(width - padRight, y);
     ctx.stroke();
 
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#94a3b8";
     ctx.fillText(val.toFixed(1).replace(".", ",") + "%", padLeft - 8, y);
   }
 
@@ -180,12 +180,12 @@ function dibujarGraficoNativo(datos) {
   puntos.forEach(p => ctx.lineTo(p.x, p.y));
   ctx.lineTo(puntos[puntos.length - 1].x, padTop + plotH);
   ctx.closePath();
-  ctx.fillStyle = "rgba(220, 38, 38, 0.10)";
+  ctx.fillStyle = "rgba(248, 113, 113, 0.10)";
   ctx.fill();
 
   // Línea principal roja
   ctx.beginPath();
-  ctx.strokeStyle = "#dc2626";
+  ctx.strokeStyle = "#f87171";
   ctx.lineWidth = 3;
   ctx.lineJoin = "round";
   puntos.forEach((p, idx) => {
@@ -200,20 +200,20 @@ function dibujarGraficoNativo(datos) {
     // Punto
     ctx.beginPath();
     ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#dc2626";
+    ctx.fillStyle = "#f87171";
     ctx.fill();
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // Valor encima del punto
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#f8fafc";
     ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.fillText(p.val.toFixed(1).replace(".", ","), p.x, p.y - 12);
 
     // Mes en eje X (en pantallas estrechas alterna etiquetas para no solapar)
     if (width >= 480 || idx % 2 === 0 || idx === puntos.length - 1) {
-      ctx.fillStyle = "#64748b";
+      ctx.fillStyle = "#94a3b8";
       ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.fillText(p.label, p.x, padTop + plotH + 18);
     }
