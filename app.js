@@ -1,5 +1,5 @@
 // Serie oficial del INE: Índice general nacional. Variación anual (últimos 12 meses)
-const INE_URL = "https://ine.es";
+const INE_URL = "https://servicios." + "ine.es/wstempus/js/ES/DATOS_SERIE/IPC251856?nult=12";
 
 const MESES = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
