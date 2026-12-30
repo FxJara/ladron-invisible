@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ladrón Invisible | Calculadora de Inflación e Impuestos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="logo-badge">🕵️‍♂️ MONITOR DE PODER ADQUISITIVO</div>
+      <h1>Ladrón Invisible</h1>
+      <p class="subtitle">Descubre cuánto dinero te roba la inflación cada año y qué rentabilidad real exige Hacienda para empatar.</p>
+    </header>
+
+    <section class="card calculator-card">
+      <div class="input-group">
+        <label for="amount">¿Cuánto dinero tienes ahorrado o invertido?</label>
+        <div class="input-wrapper">
+          <input type="number" id="amount" value="10000" min="0" step="100" placeholder="Ej. 10000">
+          <span class="currency">€</span>
+        </div>
+      </div>
+
+      <div id="status-badge" class="badge loading">Conectando con el INE...</div>
+
+      <div class="results-grid">
+        <div class="result-box loss">
+          <span class="result-label">Lo que te quita el Ladrón Invisible</span>
+          <strong id="loss-value" class="result-number">-- €</strong>
+          <small id="real-value">Tus ahorros valen hoy como: -- €</small>
+        </div>
+
+        <div class="result-box net">
+          <span class="result-label">Ganancia LIMPIA para no perder valor</span>
+          <strong id="net-value" class="result-number">-- €</strong>
+          <small id="net-rate">Equivale al IPC actual: -- %</small>
+        </div>
+      </div>
+
+      <div class="tax-box">
+        <div class="tax-header">
+          <span class="tax-title">🏛️ Rentabilidad BRUTA necesaria (contando a Hacienda)</span>
+          <span id="tax-info" class="tax-pill">IRPF Ahorro: 19%</span>
+        </div>
+        <div class="tax-main">
+          <strong id="gross-value" class="gross-number">-- €</strong>
+          <span id="gross-rate" class="gross-rate">Necesitas una inversión al -- % TAE</span>
+        </div>
+        <p id="tax-detail" class="tax-explanation">Calculando mordida fiscal...</p>
+      </div>
+    </section>
+
+    <section class="card table-card">
+      <h2>Historial del Ladrón Invisible (Últimos 12 meses - INE)</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Mes</th>
+              <th>IPC Anual</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="ipc-table-body">
+            <tr><td colspan="3">Cargando datos oficiales...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>Ladrón Invisible</strong> • Datos oficiales en tiempo real del INE (España) y tramos IRPF del ahorro.</p>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
