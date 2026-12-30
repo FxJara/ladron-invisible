@@ -3,15 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ladrón Invisible | Calculadora de Inflación e Impuestos</title>
+  <title>Ladrón Invisible | Mira cuánto pierdes inadvertidamente</title>
+  <meta name="description" content="Mira cuánto pierdes inadvertidamente por la inflación y qué rentabilidad real necesitas tras impuestos.">
+  
+  <!-- Etiquetas para la vista previa en WhatsApp, Telegram y redes sociales -->
+  <meta property="og:title" content="Ladrón Invisible | Mira cuánto pierdes inadvertidamente">
+  <meta property="og:description" content="Calcula en tiempo real cuánto poder adquisitivo pierden tus ahorros con el IPC oficial y qué rentabilidad exige Hacienda para empatar.">
+  <meta property="og:type" content="website">
+
   <link rel="stylesheet" href="style.css">
+  <!-- Librería ligera para dibujar el gráfico de líneas -->
+  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
   <main class="container">
     <header>
       <div class="logo-badge">🕵️‍♂️ MONITOR DE PODER ADQUISITIVO</div>
       <h1>Ladrón Invisible</h1>
-      <p class="subtitle">Descubre cuánto dinero te roba la inflación cada año y qué rentabilidad real exige Hacienda para empatar.</p>
+      <p class="subtitle">Mira cuánto pierdes inadvertidamente por la inflación y qué rentabilidad real exige Hacienda para empatar.</p>
     </header>
 
     <section class="card calculator-card">
@@ -52,8 +61,15 @@
       </div>
     </section>
 
+    <section class="card chart-card">
+      <h2>Evolución del IPC anual (Últimos 12 meses)</h2>
+      <div class="chart-wrapper">
+        <canvas id="ipc-chart"></canvas>
+      </div>
+    </section>
+
     <section class="card table-card">
-      <h2>Historial del Ladrón Invisible (Últimos 12 meses - INE)</h2>
+      <h2>Detalle mensual oficial (INE)</h2>
       <div class="table-responsive">
         <table>
           <thead>
