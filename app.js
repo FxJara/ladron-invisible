@@ -1,5 +1,7 @@
-// Versión 4.0 - Con gráfico de evolución de 12 meses y detección automática de tabla INE
-const INE_BASE = "https://servicios." + "ine.es/wstempus/js/ES";
+// Versión 5.0 - Gráfico nativo integrado y conexión oficial INE
+const INE_HOST = "https://servicios." + "ine.es";
+const INE_PATH = "/wstempus/js/ES";
+const INE_BASE = INE_HOST + INE_PATH;
 
 const MESES = {
   1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril",
@@ -14,7 +16,7 @@ const MESES_CORTOS = {
 };
 
 let ultimoIPC = 3.5;
-let graficoIPC = null;
+let ultimosDatosAsc = [];
 
 const amountInput = document.getElementById("amount");
 const statusBadge = document.getElementById("status-badge");
@@ -115,61 +117,105 @@ function extraerPeriodo(item) {
   };
 }
 
-function dibujarGrafico(datosOrdenadosAsc) {
-  const ctx = document.getElementById("ipc-chart").getContext("2d");
-  const etiquetas = datosOrdenadosAsc.map(d => d.infoPeriodo.mesCorto);
-  const valores = datosOrdenadosAsc.map(d => d.Valor);
+function dibujarGraficoNativo(datos) {
+  const canvas = document.getElementById("ipc-chart");
+  if (!canvas || datos.length === 0) return;
 
-  if (graficoIPC) {
-    graficoIPC.destroy();
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const width = rect.width;
+  const height = rect.height;
+  const padLeft = 42;
+  const padRight = 20;
+  const padTop = 28;
+  const padBottom = 35;
+
+  const plotW = width - padLeft - padRight;
+  const plotH = height - padTop - padBottom;
+
+  const valores = datos.map(d => d.Valor);
+  const minVal = Math.max(0, Math.floor(Math.min(...valores) - 0.5));
+  const maxVal = Math.ceil(Math.max(...valores) + 0.5);
+  const rango = maxVal - minVal || 1;
+
+  ctx.clearRect(0, 0, width, height);
+
+  // Líneas horizontales de guía y eje Y
+  ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+
+  const pasos = 4;
+  for (let i = 0; i <= pasos; i++) {
+    const val = minVal + (rango * i) / pasos;
+    const y = padTop + plotH - (plotH * i) / pasos;
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padLeft, y);
+    ctx.lineTo(width - padRight, y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#64748b";
+    ctx.fillText(val.toFixed(1).replace(".", ",") + "%", padLeft - 8, y);
   }
 
-  graficoIPC = new Chart(ctx, {
-    type: "line",
-    data: {
-      labels: etiquetas,
-      datasets: [{
-        label: "IPC Anual (%)",
-        data: valores,
-        borderColor: "#dc2626",
-        backgroundColor: "rgba(220, 38, 38, 0.12)",
-        borderWidth: 3,
-        pointBackgroundColor: "#dc2626",
-        pointBorderColor: "#ffffff",
-        pointBorderWidth: 2,
-        pointRadius: 4,
-        pointHoverRadius: 6,
-        fill: true,
-        tension: 0.3
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label: function(context) {
-              return `IPC: ${context.parsed.y.toFixed(1).replace(".", ",")} %`;
-            }
-          }
-        }
-      },
-      scales: {
-        y: {
-          beginAtZero: false,
-          ticks: {
-            callback: function(value) {
-              return value.toFixed(1).replace(".", ",") + "%";
-            }
-          },
-          grid: { color: "#e2e8f0" }
-        },
-        x: {
-          grid: { display: false }
-        }
-      }
+  // Calcular coordenadas de cada mes
+  const puntos = datos.map((d, idx) => {
+    const x = padLeft + (plotW * idx) / (datos.length - 1 || 1);
+    const y = padTop + plotH - ((d.Valor - minVal) / rango) * plotH;
+    return { x, y, val: d.Valor, label: d.infoPeriodo.mesCorto };
+  });
+
+  // Área sombreada bajo la curva
+  ctx.beginPath();
+  ctx.moveTo(puntos[0].x, padTop + plotH);
+  puntos.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(puntos[puntos.length - 1].x, padTop + plotH);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(220, 38, 38, 0.10)";
+  ctx.fill();
+
+  // Línea principal roja
+  ctx.beginPath();
+  ctx.strokeStyle = "#dc2626";
+  ctx.lineWidth = 3;
+  ctx.lineJoin = "round";
+  puntos.forEach((p, idx) => {
+    if (idx === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.stroke();
+
+  // Puntos, valores encima y meses abajo
+  ctx.textAlign = "center";
+  puntos.forEach((p, idx) => {
+    // Punto
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#dc2626";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Valor encima del punto
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(p.val.toFixed(1).replace(".", ","), p.x, p.y - 12);
+
+    // Mes en eje X (en pantallas estrechas alterna etiquetas para no solapar)
+    if (width >= 480 || idx % 2 === 0 || idx === puntos.length - 1) {
+      ctx.fillStyle = "#64748b";
+      ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(p.label, p.x, padTop + plotH + 18);
     }
   });
 }
@@ -210,11 +256,6 @@ async function cargarDatosINE() {
       statusBadge.className = "badge ok";
     }
 
-    // Dibujar gráfico cronológico (de izquierda más antiguo a derecha más reciente)
-    const datosAsc = [...datosDesc].reverse();
-    dibujarGrafico(datosAsc);
-
-    // Rellenar tabla (de arriba más reciente a abajo más antiguo)
     tableBodyEl.innerHTML = "";
     datosDesc.forEach(item => {
       const p = item.infoPeriodo;
@@ -230,6 +271,9 @@ async function cargarDatosINE() {
     });
 
     calcular();
+
+    ultimosDatosAsc = [...datosDesc].reverse();
+    dibujarGraficoNativo(ultimosDatosAsc);
   } catch (error) {
     statusBadge.textContent = "Sin conexión con el INE (mostrando último dato conocido: 3,5%)";
     statusBadge.className = "badge error";
@@ -237,5 +281,6 @@ async function cargarDatosINE() {
   }
 }
 
+window.addEventListener("resize", () => dibujarGraficoNativo(ultimosDatosAsc));
 amountInput.addEventListener("input", calcular);
 cargarDatosINE();
