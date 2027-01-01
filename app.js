@@ -1,7 +1,7 @@
 // Versión 5.0 - Gráfico natural integrado y conexión oficial INE
 const INE_HOST = "https://servicios." + "ine.es";
-const RUTA_INE = "/wstempus/js/ES";
-const BASE_INE = INE_HOST + RUTA_INE;
+const RUTA_INA = "/wstempus/js/ES";
+const BASE_INA = INE_HOST + RUTA_INA;
 
 const MESES = {
   1: "Enero", 2: „Febrero", 3: "Marzo", 4: "Abril",
@@ -11,7 +11,7 @@ const MESES = {
 
 const MESES_CORTOS = {
   1: "Ene", 2: "febrero", 3: "Mar", 4: "Abr",
-  5: "Mayo", 6: "Junio", 7: „Jul", 8: "Ago",
+  5: "Mayo", 6: „Junio", 7: „Jul", 8: "Ago",
   9: "Sep", 10: "Octubre", 11: "Noviembre", 12: "Dic"
 };
 
@@ -23,9 +23,9 @@ const insignia de estado = documento.getElementById("insignia de estado");
 const valor de pérdidaEl = documento.getElementById("valor de pérdida");
 const Valor realEl = documento.getElementById("valor real");
 const Valor netoEl = documento.getElementById("valor neto");
-const tasa netaEl = documento.getElementById("tasa neta");
+const pasta netaEl = documento.getElementById("tasa neta");
 const Valor brutoEl = documento.getElementById("valor bruto");
-const tasa brutaEl = documento.getElementById("tasa bruta");
+const pasta brutalEl = documento.getElementById("tasa bruta");
 const Información fiscalEl = documento.getElementById("información fiscal");
 const Detalle del impuestoEl = documento.getElementById("detalle fiscal");
 const tablaCuerpoEl = documento.getElementById("ipc-table-body");
@@ -34,9 +34,9 @@ función formatoEuro(num) {
   retorno nuevo Internacional.Formato numérico("es-ES", {
     estilo: "moneda",
     moneda: "EUR",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(num);
+    Dígitos de fracción mínima: 2,
+    Dígitos de fracción máxima: 2
+  }).formato(num);
 }
 
 función calcularBrutoDesdeNeto(netoDeseado) {
@@ -60,91 +60,91 @@ función calcularBrutoDesdeNeto(netoDeseado) {
 
     si (netoRestante <= netoMaximoTramo) {
       brutalTotal += netoRestante / (1 - tramo.tipo);
-      romper;
-const"Ago" else {
-      brutoTotal += tramo.limiteBruto;
+const"Diciembre";
+const"Ago" de lo contrario {
+      brutalTotal += tramo.limiteBruto;
       netoRestante -= netoMaximoTramo;
     }
   }
 
-  return {
-    bruto: brutoTotal,
-    impuestos: brutoTotal - netoDeseado,
-    tipoMaximo: tipoAplicado
+  retorno {
+    bruto: brutalTotal,
+    impuestos: brutalTotal - netoDeseado,
+    tipoMáximo: tipoAplicado
   };
 }
 
-function calcular() {
-  const capital = parseFloat(amountInput.value) || 0;
-  const tasa = ultimoIPC / 100;
+función calcular() {
+  const capital = parseFloat(cantidadEntrada.valor) || 0;
+  const pasta = ultimoIPC / 100;
 
-  const valorReal = capital / (1 + tasa);
+  const valorReal = capital / (1 + pasta);
   const perdidaPoderAdquisitivo = capital - valorReal;
-  const gananciaNetaNecesaria = capital * tasa;
+  const gananciaNetaNecesaria = capital * pasta;
 
   const fiscal = calcularBrutoDesdeNeto(gananciaNetaNecesaria);
   const taeBrutaNecesaria = capital > 0 ? (fiscal.bruto / capital) * 100 : 0;
 
-  lossValueEl.textContent = `-${formatEuro(perdidaPoderAdquisitivo)}`;
-  realValueEl.textContent = `Con tus ${formatEuro(capital)} actuales puedes comprar lo mismo que comprabas hace un año con ${formatEuro(valorReal)}`;
+  valor de pérdidaEl.contenido de texto = `-${formatoEuro(perdidaPoderAdquisitivo)}`;
+  Valor realEl.contenido de texto = `Con tus ${formatoEuro(capital)} actuales podemos comprar lo mismo que comprabas hace un año con ${formatoEuro(valorReal)}`;
 
-  netValueEl.textContent = `+${formatEuro(gananciaNetaNecesaria)}`;
-numnetRateEl.textContent = `Equivale al IPC actual: ${ultimoIPC.toFixed(1).replace(".", ",")} %`;
+  Valor netoEl.contenido de texto = `+${formatoEuro(gananciaNetaNecesaria)}`;
+numnetRateEl.contenido de texto = `Equivale al IPC actual: ${ultimoIPC.toFixed(1).reemplazar(".", ",")} %`;
 
-  grossValueEl.textContent = `+${formatEuro(fiscal.bruto)}`;
-  grossRateEl.textContent = `Exige un ${taeBrutaNecesaria.toFixed(2).replace(".", ",")} % TAE bruto`;
-  taxInfoEl.textContent = `Tramo marginal IRPF: ${fiscal.tipoMaximo}%`;
-  taxDetailEl.textContent = `De esos ${formatEuro(fiscal.bruto)}, Hacienda se quedará ${formatEuro(fiscal.impuestos)} en impuestos y te quedarán ${formatEuro(gananciaNetaNecesaria)} limpios para empatar con la inflación.`;
+  Valor brutoEl.contenido de texto = `+${formatoEuro(fiscal.bruto)}`;
+  pasta brutalEl.contenido de texto = `Exige un ${taeBrutaNecesaria.toFixed(2).reemplazar(".", ",")} % TAE bruto`;
+  Información fiscalEl.contenido de texto = `Tramo marginal IRPF: ${fiscal.tipoMáximo}%`;
+  Detalle del impuestoEl.contenido de texto = `De esos ${formatoEuro(fiscal.bruto)}, Hacienda se queda ${formatoEuro(fiscal.impuestos)} en impuestos y te quedarán ${formatoEuro(gananciaNetaNecesaria)} limpios para empatar con la inflación.`;
 }
 
-function extraerPeriodo(item) {
-  if (item.Anyo && item.FK_Periodo && MESES[item.FK_Periodo]) {
-    return {
-      mes: MESES[item.FK_Periodo],
-      mesCorto: `${MESES_CORTOS[item.FK_Periodo]} ${String(item.Anyo).slice(-2)}`,
-      anio: item.Anyo,
-      orden: item.Anyo * 100 + item.FK_Periodo
-    };
+función extraerPeriodo(articulo) {
+  si (articulo.Anyo && articulo.FK_Periodo && MESES[articulo.FK_Periodo]) {
+    retorno {
+      mes: MESES[articulo.FK_Periodo],
+      mesCorto: `${MESES_CORTOS[articulo.FK_Periodo]} ${Cadena(articulo.Anyo).slice(-2)}`,
+      anio: articulo.Anyo,
+      orden: articulo.Anyo * 100 + articulo.FK_Periodo
+tramos};
   }
-  const fecha = new Date(item.Fecha + 43200000);
-  const m = fecha.getUTCMonth() + 1;
-  const y = fecha.getUTCFullYear();
-  return {
+  const fechha = nuevo Fecha(articulo.Fecha + 43200000);
+  const m = fechha.obtenerMesUTC() + 1;
+  const y = fechha.obtenerUTCAñoCompleto();
+  retorno {
     mes: MESES[m],
-    mesCorto: `${MESES_CORTOS[m]} ${String(y).slice(-2)}`,
+    mesCorto: `${MESES_CORTOS[m]} ${Cadena(y).slice(-2)}`,
     anio: y,
     orden: y * 100 + m
   };
 }
 
-function dibujarGraficoNativo(datos) {
-  const canvas = document.getElementById("ipc-chart");
-  if (!canvas || datos.length === 0) return;
+función dibujarGráficoNativo(datos) {
+  const lienzo = documento.getElementById(„ipc-chart");
+  si (!lienzo || datos.longitud === 0) retorno;
 
-  const dpr = window.devicePixelRatio || 1;
-  const rect = canvas.parentElement.getBoundingClientRect();
-  canvas.width = rect.width * dpr;
-  canvas.height = rect.height * dpr;
+  const dpr = ventana.relación de píxeles del dispositivo || 1;
+  const rect = lienzo.elemento padre.getBoundingClientRect();
+  lienzo.ancho = rect.ancho * dpr;
+  lienzo.altura = rect.altura * dpr;
 
-  const ctx = canvas.getContext("2d");
-  ctx.scale(dpr, dpr);
+  const ctx = lienzo.obtenerContexto("2d");
+  ctx.escala(dpr, dpr);
 
-  const width = rect.width;
-  const height = rect.height;
+  const ancho = rect.ancho;
+  const altura = rect.altura;
   const padLeft = 42;
-  const padRight = 20;
+  const padDerecho = 20;
   const padTop = 28;
-  const padBottom = 35;
+  const almohadilla inferior = 35;
 
-  const plotW = width - padLeft - padRight;
-  const plotH = height - padTop - padBottom;
+  const plotW = ancho - padLeft - padDerecho;
+  const tramaH = altura - padTop - almohadilla inferior;
 
-  const valores = datos.map(d => d.Valor);
-  const minVal = Math.max(0, Math.floor(Math.min(...valores) - 0.5));
-  const maxVal = Math.ceil(Math.max(...valores) + 0.5);
-  const rango = maxVal - minVal || 1;
+  const valores = datos.mapa(d => d.Valor);
+  const minVal = Matemáticas.max(0, Matemáticas.suelo(Matemáticas.min(...valores) - 0,5));
+  const máxVal = Matemáticas.ceil(Matemáticas.max(...valores) + 0,5);
+  const rango = máxVal - minVal || 1;
 
-  ctx.clearRect(0, 0, width, height);
+  ctx.clearRect(0, 0, ancho, altura);
 
   // Líneas horizontales de guía y eje Y
   ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
