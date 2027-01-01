@@ -86,7 +86,7 @@ function calcular() {
   const taeBrutaNecesaria = capital > 0 ? (fiscal.bruto / capital) * 100 : 0;
 
   lossValueEl.textContent = `-${formatEuro(perdidaPoderAdquisitivo)}`;
-  realValueEl.textContent = `Con tus ${formatEuro(capital)} actuales puedes comprar lo mismo que comprabas hace un año con ${formatEuro(valorReal)}`;
+  realValueEl.textContent = `Con tus ${formatEuro(capital)} actuales, puedes comprar lo mismo que comprabas hace un año con ${formatEuro(valorReal)}`;
 
   netValueEl.textContent = `+${formatEuro(gananciaNetaNecesaria)}`;
   netRateEl.textContent = `Equivale al IPC actual: ${ultimoIPC.toFixed(1).replace(".", ",")} %`;
