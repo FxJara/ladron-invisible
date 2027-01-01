@@ -86,7 +86,7 @@ función calcular() {
   const taeBrutaNecesaria = capital > 0 ? (fiscal.bruto / capital) * 100 : 0;
 
   valor de pérdidaEl.contenido de texto = `-${formatoEuro(perdidaPoderAdquisitivo)}`;
-  Valor realEl.contenido de texto = `Con tus ${formatoEuro(capital)} actuales podemos comprar lo mismo que comprabas hace un año con ${formatoEuro(valorReal)}`;
+  Valor realEl.contenido de texto = `Con tus ${formatoEuro(capital)} actuales puedes comprar lo mismo que comprabas hace un año con ${formatoEuro(valorReal)}`;
 
   Valor netoEl.contenido de texto = `+${formatoEuro(gananciaNetaNecesaria)}`;
 numnetRateEl.contenido de texto = `Equivale al IPC actual: ${ultimoIPC.toFixed(1).reemplazar(".", ",")} %`;
@@ -124,7 +124,7 @@ función dibujarGráficoNativo(datos) {
   const dpr = ventana.relación de píxeles del dispositivo || 1;
   const rect = lienzo.elemento padre.getBoundingClientRect();
   lienzo.ancho = rect.ancho * dpr;
-  lienzo.altura = rect.altura * dpr;
+  lienzo.alta = rect.alta * dpr;
 
   const ctx = lienzo.obtenerContexto("2d");
   ctx.escala(dpr, dpr);
