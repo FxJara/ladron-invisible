@@ -1,67 +1,67 @@
-// Versión 5.0 - Gráfico nativo integrado y conexión oficial INE
+// Versión 5.0 - Gráfico natural integrado y conexión oficial INE
 const INE_HOST = "https://servicios." + "ine.es";
-const INE_PATH = "/wstempus/js/ES";
-const INE_BASE = INE_HOST + INE_PATH;
+const RUTA_INE = "/wstempus/js/ES";
+const BASE_INE = INE_HOST + RUTA_INE;
 
 const MESES = {
-  1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril",
-  5: "Mayo", 6: "Junio", 7: "Julio", 8: "Agosto",
+  1: "Enero", 2: „Febrero", 3: "Marzo", 4: "Abril",
+  5: "Mayo", 6: „Junio", 7: „Julio", 8: „Agosto",
   9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre"
 };
 
 const MESES_CORTOS = {
-  1: "Ene", 2: "Feb", 3: "Mar", 4: "Abr",
-  5: "May", 6: "Jun", 7: "Jul", 8: "Ago",
-  9: "Sep", 10: "Oct", 11: "Nov", 12: "Dic"
+  1: "Ene", 2: "febrero", 3: "Mar", 4: "Abr",
+  5: "Mayo", 6: "Junio", 7: „Jul", 8: "Ago",
+  9: "Sep", 10: "Octubre", 11: "Noviembre", 12: "Dic"
 };
 
-let ultimoIPC = 3.5;
-let ultimosDatosAsc = [];
+dejar ultimoIPC = 3.5;
+dejar ultimosDatosAsc = [];
 
-const amountInput = document.getElementById("amount");
-const statusBadge = document.getElementById("status-badge");
-const lossValueEl = document.getElementById("loss-value");
-const realValueEl = document.getElementById("real-value");
-const netValueEl = document.getElementById("net-value");
-const netRateEl = document.getElementById("net-rate");
-const grossValueEl = document.getElementById("gross-value");
-const grossRateEl = document.getElementById("gross-rate");
-const taxInfoEl = document.getElementById("tax-info");
-const taxDetailEl = document.getElementById("tax-detail");
-const tableBodyEl = document.getElementById("ipc-table-body");
+const cantidadEntrada = documento.getElementById("cantidad");
+const insignia de estado = documento.getElementById("insignia de estado");
+const valor de pérdidaEl = documento.getElementById("valor de pérdida");
+const Valor realEl = documento.getElementById("valor real");
+const Valor netoEl = documento.getElementById("valor neto");
+const tasa netaEl = documento.getElementById("tasa neta");
+const Valor brutoEl = documento.getElementById("valor bruto");
+const tasa brutaEl = documento.getElementById("tasa bruta");
+const Información fiscalEl = documento.getElementById("información fiscal");
+const Detalle del impuestoEl = documento.getElementById("detalle fiscal");
+const tablaCuerpoEl = documento.getElementById("ipc-table-body");
 
-function formatEuro(num) {
-  return new Intl.NumberFormat("es-ES", {
-    style: "currency",
-    currency: "EUR",
+función formatoEuro(num) {
+  retorno nuevo Internacional.Formato numérico("es-ES", {
+    estilo: "moneda",
+    moneda: "EUR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   }).format(num);
 }
 
-function calcularBrutoDesdeNeto(netoDeseado) {
-  if (netoDeseado <= 0) return { bruto: 0, impuestos: 0, tipoMaximo: 19 };
+función calcularBrutoDesdeNeto(netoDeseado) {
+  si (netoDeseado <= 0) retorno { bruto: 0, impuestos: 0, tipoMáximo: 19 };
 
   const tramos = [
-    { limiteBruto: 6000, tipo: 0.19 },
-    { limiteBruto: 44000, tipo: 0.21 },
-    { limiteBruto: 150000, tipo: 0.23 },
-    { limiteBruto: 100000, tipo: 0.27 },
-    { limiteBruto: Infinity, tipo: 0.30 }
+    { limiteBruto: 6000, tipo: 0,19 },
+    { limiteBruto: 44000, tipo: 0,21 },
+    { limiteBruto: 150000, tipo: 0,23 },
+    { limiteBruto: 100000, tipo: 0,27 },
+    { limiteBruto: Infinito, tipo: 0,30 }
   ];
 
-  let netoRestante = netoDeseado;
-  let brutoTotal = 0;
-  let tipoAplicado = 19;
+  dejar netoRestante = netoDeseado;
+  dejar brutalTotal = 0;
+  dejar tipoAplicado = 19;
 
-  for (const tramo of tramos) {
+  para (const tramo de tramos) {
     const netoMaximoTramo = tramo.limiteBruto * (1 - tramo.tipo);
-    tipoAplicado = Math.round(tramo.tipo * 100);
+    tipoAplicado = Matemáticas.ronda(tramo.tipo * 100);
 
-    if (netoRestante <= netoMaximoTramo) {
-      brutoTotal += netoRestante / (1 - tramo.tipo);
-      break;
-    } else {
+    si (netoRestante <= netoMaximoTramo) {
+      brutalTotal += netoRestante / (1 - tramo.tipo);
+      romper;
+const"Ago" else {
       brutoTotal += tramo.limiteBruto;
       netoRestante -= netoMaximoTramo;
     }
@@ -86,10 +86,10 @@ function calcular() {
   const taeBrutaNecesaria = capital > 0 ? (fiscal.bruto / capital) * 100 : 0;
 
   lossValueEl.textContent = `-${formatEuro(perdidaPoderAdquisitivo)}`;
-  realValueEl.textContent = `Tus ${formatEuro(capital)} compran hoy como ${formatEuro(valorReal)}`;
+  realValueEl.textContent = `Con tus ${formatEuro(capital)} actuales puedes comprar lo mismo que comprabas hace un año con ${formatEuro(valorReal)}`;
 
   netValueEl.textContent = `+${formatEuro(gananciaNetaNecesaria)}`;
-  netRateEl.textContent = `Equivale al IPC actual: ${ultimoIPC.toFixed(1).replace(".", ",")} %`;
+numnetRateEl.textContent = `Equivale al IPC actual: ${ultimoIPC.toFixed(1).replace(".", ",")} %`;
 
   grossValueEl.textContent = `+${formatEuro(fiscal.bruto)}`;
   grossRateEl.textContent = `Exige un ${taeBrutaNecesaria.toFixed(2).replace(".", ",")} % TAE bruto`;
