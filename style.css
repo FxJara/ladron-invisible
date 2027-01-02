@@ -30,18 +30,6 @@ body {
 .container { max-width: 740px; margin: 0 auto; }
 
 header { text-align: center; margin-bottom: 2rem; }
-.logo-badge {
-  display: inline-block;
-  background: var(--surface);
-  color: var(--accent);
-  border: 1px solid var(--border);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 0.35rem 0.9rem;
-  border-radius: 999px;
-  margin-bottom: 0.75rem;
-}
 header h1 { font-size: 2.25rem; color: #ffffff; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
 .subtitle { color: var(--muted); font-size: 1rem; max-width: 560px; margin: 0 auto; }
 
@@ -56,7 +44,7 @@ header h1 { font-size: 2.25rem; color: #ffffff; letter-spacing: -0.02em; margin-
 
 label { display: block; font-weight: 600; font-size: 1rem; margin-bottom: 0.6rem; color: #e2e8f0; }
 
-.input-wrapper { position: relative; margin-bottom: 1rem; }
+.input-wrapper { position: relative; margin-bottom: 0.35rem; }
 input[type="number"] {
   width: 100%;
   padding: 0.9rem 2.75rem 0.9rem 1.1rem;
@@ -76,6 +64,13 @@ input[type="number"]:focus {
 .currency {
   position: absolute; right: 1.1rem; top: 50%;
   transform: translateY(-50%); font-size: 1.3rem; color: var(--muted); font-weight: 700;
+}
+
+.input-helper {
+  font-size: 0.8rem;
+  color: #7dd3fc;
+  margin-bottom: 0.9rem;
+  font-weight: 500;
 }
 
 .badge {
@@ -112,6 +107,7 @@ small { font-size: 0.82rem; color: var(--muted); display: block; }
   border: 1px solid var(--tax-border);
   border-radius: 12px;
   padding: 1.35rem;
+  margin-bottom: 1.15rem;
 }
 .tax-header {
   display: flex;
@@ -148,7 +144,65 @@ small { font-size: 0.82rem; color: var(--muted); display: block; }
 }
 .tax-explanation { font-size: 0.86rem; color: #cbd5e1; }
 
-/* --- ESTILOS PARA LA CALCULADORA HISTÓRICA --- */
+/* --- PROYECCIÓN A FUTURO --- */
+.future-box {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+}
+.future-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+.future-title {
+  font-size: 0.92rem;
+  color: #e2e8f0;
+}
+.future-title strong {
+  color: #fbbf24;
+}
+.future-presets {
+  display: flex;
+  gap: 0.35rem;
+}
+.preset-btn {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.preset-btn.active,
+.preset-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.future-slider {
+  width: 100%;
+  accent-color: #f59e0b;
+  margin-bottom: 0.65rem;
+  cursor: pointer;
+}
+.future-summary span {
+  display: block;
+  font-size: 0.95rem;
+  color: #f1f5f9;
+  margin-bottom: 0.2rem;
+}
+.future-highlight {
+  color: #f87171;
+  font-size: 1.15rem;
+}
+/* --- CALCULADORA HISTÓRICA --- */
 .hist-toggle-container {
   margin-top: 1.4rem;
 }
@@ -272,11 +326,16 @@ small { font-size: 0.82rem; color: var(--muted); display: block; }
   margin-bottom: 0.35rem;
 }
 
+.hist-field .input-helper {
+  margin-top: 0.3rem;
+  margin-bottom: 0;
+}
+
 .hist-select,
 .hist-panel input[type="number"].hist-input {
   width: 100%;
   padding: 0.65rem 0.75rem;
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 600;
   background-color: var(--surface);
   color: #ffffff;
@@ -297,24 +356,88 @@ small { font-size: 0.82rem; color: var(--muted); display: block; }
   padding: 1.1rem;
 }
 
+.hist-result-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
 .hist-result-number {
   display: block;
   font-size: 1.65rem;
   font-weight: 800;
   color: #34d399;
-  margin-bottom: 0.35rem;
 }
 
-@media (max-width: 560px) {
-  .hist-form-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .hist-form-grid .hist-field:first-child {
-    grid-column: 1 / -1;
-  }
+.btn-copy {
+  background: var(--surface);
+  color: #e2e8f0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
-h2 { font-size: 1.15rem; margin-bottom: 1rem; color: #f8fafc; }
+.btn-copy:hover {
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.btn-copy.copied {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #34d399;
+  color: #34d399;
+}
+
+.hist-context-box {
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  background: rgba(56, 189, 248, 0.08);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  font-size: 0.83rem;
+  color: #bae6fd;
+}
+
+.hist-chart-container {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.hist-chart-title {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.hist-chart-wrapper {
+  position: relative;
+  width: 100%;
+  height: 150px;
+}
+
+.hist-chart-wrapper canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --- GRÁFICO PRINCIPAL --- */
+h2 { font-size: 1.15rem; margin-bottom: 0.2rem; color: #f8fafc; }
+.chart-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.85rem;
+}
 .chart-card { overflow: hidden; }
 .chart-wrapper {
   position: relative;
@@ -326,6 +449,27 @@ h2 { font-size: 1.15rem; margin-bottom: 1rem; color: #f8fafc; }
   width: 100%;
   height: 100%;
   display: block;
+  cursor: crosshair;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  z-index: 10;
+  transform: translate(-50%, -115%);
+}
+
+.chart-tooltip.hidden {
+  display: none;
 }
 
 footer { text-align: center; font-size: 0.82rem; color: var(--muted); margin-top: 1rem; }
