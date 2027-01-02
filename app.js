@@ -1,18 +1,13 @@
-const INE_HOST = "https://servicios." + "ine.es";
-const INE_PATH = "/wstempus/js/ES";
-const INE_BASE = INE_HOST + INE_PATH;
+const INE_BASE = "https://servicios." + "ine.es/wstempus/js/ES";
 const FACTOR_PESETA = 166.386;
 
 const MESES = {
-  1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril",
-  5: "Mayo", 6: "Junio", 7: "Julio", 8: "Agosto",
-  9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre"
+  1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril", 5: "Mayo", 6: "Junio",
+  7: "Julio", 8: "Agosto", 9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre"
 };
-
 const MESES_CORTOS = {
-  1: "Ene", 2: "Feb", 3: "Mar", 4: "Abr",
-  5: "May", 6: "Jun", 7: "Jul", 8: "Ago",
-  9: "Sep", 10: "Oct", 11: "Nov", 12: "Dic"
+  1: "Ene", 2: "Feb", 3: "Mar", 4: "Abr", 5: "May", 6: "Jun",
+  7: "Jul", 8: "Ago", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dic"
 };
 
 let ultimoIPC = 3.5;
@@ -46,34 +41,21 @@ const histResultadoEl = document.getElementById("hist-resultado");
 const histDetalleEl = document.getElementById("hist-detalle");
 
 function formatEuro(num) {
-  return new Intl.NumberFormat("es-ES", {
-    style: "currency",
-    currency: "EUR",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(num);
+  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
 }
 
 function formatPesetas(num) {
-  return new Intl.NumberFormat("es-ES", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
-  }).format(num) + " ptas.";
+  return new Intl.NumberFormat("es-ES", { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(num) + " ptas.";
 }
 
 function calcularBrutoDesdeNeto(netoDeseado) {
   if (netoDeseado <= 0) return { bruto: 0, impuestos: 0, tipoMaximo: 19 };
   const tramos = [
-    { limiteBruto: 6000, tipo: 0.19 },
-    { limiteBruto: 44000, tipo: 0.21 },
-    { limiteBruto: 150000, tipo: 0.23 },
-    { limiteBruto: 100000, tipo: 0.27 },
+    { limiteBruto: 6000, tipo: 0.19 }, { limiteBruto: 44000, tipo: 0.21 },
+    { limiteBruto: 150000, tipo: 0.23 }, { limiteBruto: 100000, tipo: 0.27 },
     { limiteBruto: Infinity, tipo: 0.30 }
   ];
-  let netoRestante = netoDeseado;
-  let brutoTotal = 0;
-  let tipoAplicado = 19;
-
+  let netoRestante = netoDeseado, brutoTotal = 0, tipoAplicado = 19;
   for (const tramo of tramos) {
     const netoMaximoTramo = tramo.limiteBruto * (1 - tramo.tipo);
     tipoAplicado = Math.round(tramo.tipo * 100);
@@ -115,22 +97,17 @@ function calcularHistorico() {
   const mes = parseInt(histMesEl.value, 10);
   const anio = parseInt(histAnioEl.value, 10);
 
-  if (modo === "pasado-a-hoy") {
-    histMonedaWrapperEl.style.display = "block";
-    histResultLabelEl.textContent = "Valor equivalente en la actualidad (en euros):";
-  } else {
-    histMonedaWrapperEl.style.display = "none";
-    histResultLabelEl.textContent = `Valor equivalente en ${MESES[mes]} de ${anio}:`;
-  }
+  histMonedaWrapperEl.style.display = modo === "pasado-a-hoy" ? "block" : "none";
+  histResultLabelEl.textContent = modo === "pasado-a-hoy"
+    ? "Valor equivalente en la actualidad (en euros):"
+    : `Valor equivalente en ${MESES[mes]} de ${anio}:`;
 
   if (!ultimoIndiceDisponible) {
     histResultadoEl.textContent = "Cargando índices...";
     return;
   }
 
-  const clave = `${anio}-${mes}`;
-  const datoPasado = mapaIndicesHistoricos[clave];
-
+  const datoPasado = mapaIndicesHistoricos[`${anio}-${mes}`];
   if (!datoPasado) {
     histResultadoEl.textContent = "Fecha no disponible";
     histDetalleEl.textContent = `El INE aún no ha publicado datos para ${MESES[mes]} de ${anio} (el último disponible es ${ultimoIndiceDisponible.etiqueta}).`;
@@ -143,82 +120,55 @@ function calcularHistorico() {
   if (modo === "pasado-a-hoy") {
     const eurosEnPasado = moneda === "ESP" ? cantidad / FACTOR_PESETA : cantidad;
     const eurosHoy = eurosEnPasado * ratioInflacion;
-    const textoOrigen = moneda === "ESP"
-      ? `${formatPesetas(cantidad)} (${formatEuro(eurosEnPasado)})`
-      : formatEuro(cantidad);
-
+    const textoOrigen = moneda === "ESP" ? `${formatPesetas(cantidad)} (${formatEuro(eurosEnPasado)})` : formatEuro(cantidad);
     histResultadoEl.textContent = formatEuro(eurosHoy);
     histDetalleEl.textContent = `${textoOrigen} en ${MESES[mes]} de ${anio} equivalen hoy (${ultimoIndiceDisponible.etiqueta}) a ${formatEuro(eurosHoy)}. Variación acumulada del IPC: ${variacionPorcentual >= 0 ? "+" : ""}${variacionPorcentual.toFixed(1).replace(".", ",")}%.`;
   } else {
     const eurosEnPasado = cantidad / ratioInflacion;
     const pesetasEnPasado = eurosEnPasado * FACTOR_PESETA;
-
-    if (anio < 2002) {
-      histResultadoEl.textContent = `${formatPesetas(pesetasEnPasado)} (${formatEuro(eurosEnPasado)})`;
-    } else {
-      histResultadoEl.textContent = `${formatEuro(eurosEnPasado)} (${formatPesetas(pesetasEnPasado)})`;
-    }
+    histResultadoEl.textContent = anio < 2002
+      ? `${formatPesetas(pesetasEnPasado)} (${formatEuro(eurosEnPasado)})`
+      : `${formatEuro(eurosEnPasado)} (${formatPesetas(pesetasEnPasado)})`;
     histDetalleEl.textContent = `${formatEuro(cantidad)} de hoy (${ultimoIndiceDisponible.etiqueta}) tenían el mismo poder de compra que esa cantidad en ${MESES[mes]} de ${anio}.`;
   }
 }
 
 function extraerPeriodo(item) {
   if (item.Anyo && item.FK_Periodo && MESES[item.FK_Periodo]) {
-    return {
-      mesNum: item.FK_Periodo,
-      mes: MESES[item.FK_Periodo],
-      mesCorto: `${MESES_CORTOS[item.FK_Periodo]} ${String(item.Anyo).slice(-2)}`,
-      anio: item.Anyo,
-      orden: item.Anyo * 100 + item.FK_Periodo
-    };
+    return { mesNum: item.FK_Periodo, mes: MESES[item.FK_Periodo], mesCorto: `${MESES_CORTOS[item.FK_Periodo]} ${String(item.Anyo).slice(-2)}`, anio: item.Anyo, orden: item.Anyo * 100 + item.FK_Periodo };
   }
   const fecha = new Date(item.Fecha + 43200000);
   const m = fecha.getUTCMonth() + 1;
   const y = fecha.getUTCFullYear();
-  return {
-    mesNum: m,
-    mes: MESES[m],
-    mesCorto: `${MESES_CORTOS[m]} ${String(y).slice(-2)}`,
-    anio: y,
-    orden: y * 100 + m
-  };
+  return { mesNum: m, mes: MESES[m], mesCorto: `${MESES_CORTOS[m]} ${String(y).slice(-2)}`, anio: y, orden: y * 100 + m };
 }
 
 function dibujarGraficoNativo(datos) {
   const canvas = document.getElementById("ipc-chart");
   if (!canvas || datos.length === 0) return;
-
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.parentElement.getBoundingClientRect();
   canvas.width = rect.width * dpr;
   canvas.height = rect.height * dpr;
-
   const ctx = canvas.getContext("2d");
   ctx.scale(dpr, dpr);
 
-  const width = rect.width;
-  const height = rect.height;
-  const padLeft = 42;
-  const padRight = 20;
-  const padTop = 28;
-  const padBottom = 35;
-  const plotW = width - padLeft - padRight;
-  const plotH = height - padTop - padBottom;
-
+  const width = rect.width, height = rect.height;
+  const padLeft = 42, padRight = 20, padTop = 28, padBottom = 35;
+  const plotW = width - padLeft - padRight, plotH = height - padTop - padBottom;
   const valores = datos.map(d => d.Valor);
   const minVal = Math.max(0, Math.floor(Math.min(...valores) - 0.5));
   const maxVal = Math.ceil(Math.max(...valores) + 0.5);
   const rango = maxVal - minVal || 1;
 
   ctx.clearRect(0, 0, width, height);
-  ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.font = "12px sans-serif";
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
 
-  const pasos = 4;
-  for (let i = 0; i <= pasos; i++) {
-    const val = minVal + (rango * i) / pasos;
-    const y = padTop + plotH - (plotH * i) / pasos;
+  for (let i = 0; i <= 4; i++) {
+    const val = minVal + (rango * i) / 4;
+    const y = padTop + plotH - (plotH * i) / 4;
     ctx.strokeStyle = "#334155";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -229,19 +179,17 @@ function dibujarGraficoNativo(datos) {
     ctx.fillText(val.toFixed(1).replace(".", ",") + "%", padLeft - 8, y);
   }
 
-  const puntos = datos.map((d, idx) => {
-    const x = padLeft + (plotW * idx) / (datos.length - 1 || 1);
-    const y = padTop + plotH - ((d.Valor - minVal) / rango) * plotH;
-    return { x, y, val: d.Valor, label: d.infoPeriodo.mesCorto };
-  });
-
-  const primerPunto = puntos.at(0);
-  const ultimoPunto = puntos.at(-1);
+  const puntos = datos.map((d, idx) => ({
+    x: padLeft + (plotW * idx) / (datos.length - 1 || 1),
+    y: padTop + plotH - ((d.Valor - minVal) / rango) * plotH,
+    val: d.Valor,
+    label: d.infoPeriodo.mesCorto
+  }));
 
   ctx.beginPath();
-  ctx.moveTo(primerPunto.x, padTop + plotH);
+  ctx.moveTo(puntos.at(0).x, padTop + plotH);
   puntos.forEach(p => ctx.lineTo(p.x, p.y));
-  ctx.lineTo(ultimoPunto.x, padTop + plotH);
+  ctx.lineTo(puntos.at(-1).x, padTop + plotH);
   ctx.closePath();
   ctx.fillStyle = "rgba(248, 113, 113, 0.10)";
   ctx.fill();
@@ -250,10 +198,7 @@ function dibujarGraficoNativo(datos) {
   ctx.strokeStyle = "#f87171";
   ctx.lineWidth = 3;
   ctx.lineJoin = "round";
-  puntos.forEach((p, idx) => {
-    if (idx === 0) ctx.moveTo(p.x, p.y);
-    else ctx.lineTo(p.x, p.y);
-  });
+  puntos.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
   ctx.stroke();
 
   ctx.textAlign = "center";
@@ -265,5 +210,16 @@ function dibujarGraficoNativo(datos) {
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
     ctx.stroke();
-
     ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(p.val.toFixed(1).replace(".", ","), p.x, p.y - 12);
+    if (width >= 480 || idx % 2 === 0 || idx === puntos.length - 1) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px sans-serif";
+      ctx.fillText(p.label, p.x, padTop + plotH + 18);
+    }
+  });
+}
+
+async function cargarHistoricoINE(listaTablas) {
+  try {
