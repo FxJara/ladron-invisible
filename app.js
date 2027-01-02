@@ -20,7 +20,6 @@ const grossValueEl = document.getElementById("gross-value");
 const grossRateEl = document.getElementById("gross-rate");
 const taxInfoEl = document.getElementById("tax-info");
 const taxDetailEl = document.getElementById("tax-detail");
-const tableBodyEl = document.getElementById("ipc-table-body");
 
 const btnToggleHist = document.getElementById("btn-toggle-historico");
 const panelHist = document.getElementById("panel-historico");
@@ -84,7 +83,6 @@ function calcularHistorico() {
   const anio = parseInt(histAnioEl.value, 10);
   const esAnteriorEuro = anio < 2002;
 
-  // Mostrar selector de moneda (Euros / Pesetas) solo en "Pasado a hoy" y si el año es anterior a 2002
   if (modoHistorico === "pasado-a-hoy" && esAnteriorEuro) {
     histMonedaWrapperEl.style.display = "block";
   } else {
@@ -138,6 +136,7 @@ function extraerPeriodo(item) {
   const y = fecha.getUTCFullYear();
   return { mesNum: m, mes: MESES[m], mesCorto: `${MESES_CORTOS[m]} ${String(y).slice(-2)}`, anio: y, orden: y * 100 + m };
 }
+
 function dibujarGraficoNativo(datos) {
   const canvas = document.getElementById("ipc-chart");
   if (!canvas || datos.length === 0) return;
@@ -184,9 +183,9 @@ function dibujarGraficoNativo(datos) {
   }));
 
   ctx.beginPath();
-  ctx.moveTo(puntos.at(0).x, padTop + plotH);
+  ctx.moveTo(puntos[0].x, padTop + plotH);
   puntos.forEach(p => ctx.lineTo(p.x, p.y));
-  ctx.lineTo(puntos.at(-1).x, padTop + plotH);
+  ctx.lineTo(puntos[puntos.length - 1].x, padTop + plotH);
   ctx.closePath();
   ctx.fillStyle = "rgba(248, 113, 113, 0.10)";
   ctx.fill();
@@ -208,35 +207,123 @@ function dibujarGraficoNativo(datos) {
     }
   });
 }
+function seleccionarSerieIndice(series) {
+  return series.find(s =>
+    s.Nombre &&
+    s.Nombre.toLowerCase().includes("general") &&
+    (s.Nombre.toLowerCase().includes("índice") || s.Nombre.toLowerCase().includes("indice")) &&
+    !s.Nombre.toLowerCase().includes("variación") &&
+    !s.Nombre.toLowerCase().includes("subyacente") &&
+    !s.Nombre.toLowerCase().includes("impuestos")
+  ) || series.find(s =>
+    s.Nombre &&
+    s.Nombre.toLowerCase().includes("general") &&
+    !s.Nombre.toLowerCase().includes("variación") &&
+    !s.Nombre.toLowerCase().includes("subyacente")
+  ) || series[0];
+}
 
 async function cargarHistoricoINE(listaTablas) {
   try {
-    // Busca específicamente la tabla histórica enlazada desde 1961 (24077)
-    const tablaHist = listaTablas.find(t => t.Nombre && t.Nombre.toLowerCase().includes("1961"));
-    const idTablaHist = tablaHist ? tablaHist.Id : 24077;
+    const candidatas = listaTablas.filter(t =>
+      t.Nombre &&
+      t.Nombre.toLowerCase().includes("1961") &&
+      (t.Nombre.toLowerCase().includes("índice") || t.Nombre.toLowerCase().includes("indice")) &&
+      !t.Nombre.toLowerCase().includes("tasa") &&
+      !t.Nombre.toLowerCase().includes("variación")
+    );
 
-    const urlHist = INE_BASE + "/DATOS_TABLA/" + idTablaHist + "?nult=900&det=2";
-    const resHist = await fetch(urlHist);
-    if (!resHist.ok) throw new Error("Error serie histórica");
-    const seriesHist = await resHist.json();
+    const idsProbar = [...new Set([...candidatas.map(t => t.Id), 24077])];
+    let cargadoDesde1961 = false;
 
-    const serieIndice = seriesHist.find(s =>
-      s.Nombre &&
-      s.Nombre.toLowerCase().includes("general") &&
-      !s.Nombre.toLowerCase().includes("variación") &&
-      !s.Nombre.toLowerCase().includes("subyacente")
-    ) || seriesHist.at(0);
+    for (const idTabla of idsProbar) {
+      try {
+        const urlHist = `${INE_BASE}/DATOS_TABLA/${idTabla}?nult=1000&det=2`;
+        const resHist = await fetch(urlHist);
+        if (!resHist.ok) continue;
+        const seriesHist = await resHist.json();
+        const serieIndice = seleccionarSerieIndice(seriesHist);
+        if (!serieIndice || !serieIndice.Data || serieIndice.Data.length === 0) continue;
 
-    if (!serieIndice || !serieIndice.Data) throw new Error("Serie histórica vacía");
+        const mapaTemp = {};
+        let minAnioTemp = 9999, maxAnioTemp = 0, maxOrdenTemp = 0, ultimoTemp = null;
 
-    let maxOrden = 0, minAnio = 9999, maxAnio = 0;
-    serieIndice.Data.forEach(d => {
-      if (d.Valor === null || d.Valor === undefined) return;
-      const p = extraerPeriodo(d);
-      mapaIndicesHistoricos[`${p.anio}-${p.mesNum}`] = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
-      if (p.orden > maxOrden) { maxOrden = p.orden; ultimoIndiceDisponible = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` }; }
-      if (p.anio < minAnio) minAnio = p.anio;
-      if (p.anio > maxAnio) maxAnio = p.anio;
+        serieIndice.Data.forEach(d => {
+          if (d.Valor === null || d.Valor === undefined) return;
+          const p = extraerPeriodo(d);
+          mapaTemp[`${p.anio}-${p.mesNum}`] = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
+          if (p.orden > maxOrdenTemp) {
+            maxOrdenTemp = p.orden;
+            ultimoTemp = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
+          }
+          if (p.anio < minAnioTemp) minAnioTemp = p.anio;
+          if (p.anio > maxAnioTemp) maxAnioTemp = p.anio;
+        });
+
+        if (minAnioTemp <= 1970 && maxAnioTemp >= 2024) {
+          mapaIndicesHistoricos = mapaTemp;
+          ultimoIndiceDisponible = ultimoTemp;
+          cargadoDesde1961 = true;
+          break;
+        }
+      } catch (_) {}
+    }
+
+    if (!cargadoDesde1961) {
+      const tablasModernas = listaTablas
+        .filter(t => t.Nombre && t.Nombre.toLowerCase().includes("índices nacionales: general") && !t.Nombre.toLowerCase().includes("1961"))
+        .sort((a, b) => b.Id - a.Id);
+      const idModerna = tablasModernas[0] ? tablasModernas[0].Id : 76123;
+
+      const [resMod, resAnt] = await Promise.all([
+        fetch(`${INE_BASE}/DATOS_TABLA/${idModerna}?nult=400&det=2`),
+        fetch(`${INE_BASE}/DATOS_TABLA/268?nult=600&det=2`)
+      ]);
+
+      if (!resMod.ok || !resAnt.ok) throw new Error("Error cargando series para empalme");
+
+      const serieMod = seleccionarSerieIndice(await resMod.json());
+      const serieAnt = seleccionarSerieIndice(await resAnt.json());
+
+      const mapaMod = {};
+      let maxOrdenMod = 0;
+      serieMod.Data.forEach(d => {
+        if (d.Valor === null || d.Valor === undefined) return;
+        const p = extraerPeriodo(d);
+        mapaMod[`${p.anio}-${p.mesNum}`] = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
+        if (p.orden > maxOrdenMod) {
+          maxOrdenMod = p.orden;
+          ultimoIndiceDisponible = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
+        }
+      });
+
+      const mapaAnt = {};
+      serieAnt.Data.forEach(d => {
+        if (d.Valor === null || d.Valor === undefined) return;
+        const p = extraerPeriodo(d);
+        mapaAnt[`${p.anio}-${p.mesNum}`] = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
+      });
+
+      const refMod = mapaMod["2002-1"] || mapaMod["2001-12"];
+      const refAnt = mapaAnt["2001-12"] || mapaAnt["2001-11"];
+      const factorEnlace = (refMod && refAnt) ? (refMod.valor / refAnt.valor) : 1;
+
+      mapaIndicesHistoricos = { ...mapaMod };
+      Object.entries(mapaAnt).forEach(([clave, dato]) => {
+        if (!mapaIndicesHistoricos[clave]) {
+          mapaIndicesHistoricos[clave] = {
+            valor: dato.valor * factorEnlace,
+            etiqueta: dato.etiqueta
+          };
+        }
+      });
+    }
+
+    let minAnio = 9999, maxAnio = 0;
+    Object.keys(mapaIndicesHistoricos).forEach(clave => {
+      const y = parseInt(clave.split("-")[0], 10);
+      if (y < minAnio) minAnio = y;
+      if (y > maxAnio) maxAnio = y;
     });
 
     if (histAnioEl && minAnio <= maxAnio) {
@@ -265,35 +352,23 @@ async function cargarDatosINE() {
     if (!resTablas.ok) throw new Error("Error catálogo INE");
     const listaTablas = await resTablas.json();
     const tablasNacionales = listaTablas.filter(t => t.Nombre && t.Nombre.toLowerCase().includes("índices nacionales: general")).sort((a, b) => b.Id - a.Id);
-    const idTablaActual = tablasNacionales.at(0) ? tablasNacionales.at(0).Id : 76123;
+    const idTablaActual = tablasNacionales[0] ? tablasNacionales[0].Id : 76123;
 
     const urlDatos = INE_BASE + "/DATOS_TABLA/" + idTablaActual + "?nult=12&det=2";
     const resDatos = await fetch(urlDatos);
     if (!resDatos.ok) throw new Error("Error tabla INE");
     const series = await resDatos.json();
-    const serieGeneral = series.find(s => s.Nombre && s.Nombre.toLowerCase().includes("general") && s.Nombre.toLowerCase().includes("variación anual") && !s.Nombre.toLowerCase().includes("subyacente")) || series.at(0);
+    const serieGeneral = series.find(s => s.Nombre && s.Nombre.toLowerCase().includes("general") && s.Nombre.toLowerCase().includes("variación anual") && !s.Nombre.toLowerCase().includes("subyacente")) || series[0];
     if (!serieGeneral || !serieGeneral.Data) throw new Error("Serie no encontrada");
 
     const datosDesc = serieGeneral.Data.map(d => ({ ...d, infoPeriodo: extraerPeriodo(d) })).sort((a, b) => b.infoPeriodo.orden - a.infoPeriodo.orden);
 
-    if (datosDesc.at(0)) {
-      ultimoIPC = datosDesc.at(0).Valor;
-      const p = datosDesc.at(0).infoPeriodo;
+    if (datosDesc[0]) {
+      ultimoIPC = datosDesc[0].Valor;
+      const p = datosDesc[0].infoPeriodo;
       statusBadge.textContent = `Dato oficial INE: ${ultimoIPC.toFixed(1).replace(".", ",")}% (${p.mes} ${p.anio})`;
       statusBadge.className = "badge ok";
     }
-
-    tableBodyEl.innerHTML = "";
-    datosDesc.forEach(item => {
-      const p = item.infoPeriodo;
-      const tr = document.createElement("tr");
-      const td1 = document.createElement("td"), st = document.createElement("strong");
-      st.textContent = `${p.mes} ${p.anio}`; td1.appendChild(st);
-      const td2 = document.createElement("td"); td2.textContent = `${item.Valor.toFixed(1).replace(".", ",")} %`;
-      const td3 = document.createElement("td"); td3.textContent = item.Secreto ? "Adelantado" : "Definitivo";
-      tr.append(td1, td2, td3);
-      tableBodyEl.appendChild(tr);
-    });
 
     calcular();
     ultimosDatosAsc = [...datosDesc].reverse();
@@ -313,6 +388,7 @@ if (btnToggleHist && panelHist) {
   btnToggleHist.addEventListener("click", () => {
     panelHist.classList.toggle("hidden");
     const abierto = !panelHist.classList.contains("hidden");
+    btnToggleHist.classList.toggle("active-toggle", abierto);
     btnToggleHist.textContent = abierto ? "🔼 Ocultar calculadora histórica" : "⏳ Calcular equivalencia histórica (desde 1961)";
     if (abierto) calcularHistorico();
   });
