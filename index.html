@@ -20,6 +20,7 @@
           <input type="number" id="amount" value="10000" min="0" step="100" />
           <span class="currency">€</span>
         </div>
+        <small id="amount-preview" class="input-helper">Has introducido: 10.000 €</small>
 
         <div id="status-badge" class="badge loading">Conectando con el INE...</div>
 
@@ -48,6 +49,23 @@
           <p id="tax-detail" class="tax-explanation">Calculando mordida fiscal...</p>
         </div>
 
+        <!-- PROYECCIÓN A FUTURO -->
+        <div class="future-box">
+          <div class="future-header">
+            <span class="future-title">🔮 Si no inviertes, ¿qué pasará en <strong id="future-years-label">10 años</strong>?</span>
+            <div class="future-presets">
+              <button type="button" class="preset-btn" data-years="5">5a</button>
+              <button type="button" class="preset-btn active" data-years="10">10a</button>
+              <button type="button" class="preset-btn" data-years="20">20a</button>
+            </div>
+          </div>
+          <input type="range" id="future-years" min="1" max="30" value="10" class="future-slider" />
+          <div class="future-summary">
+            <span>Poder de compra restante: <strong id="future-real-value" class="future-highlight">-- €</strong></span>
+            <small id="future-detail">Calculando proyección con la inflación actual...</small>
+          </div>
+        </div>
+
         <!-- BOTÓN CALCULADORA HISTÓRICA -->
         <div class="hist-toggle-container">
           <button type="button" id="btn-toggle-historico" class="btn-historico">
@@ -71,6 +89,7 @@
             <div class="hist-field">
               <label for="hist-cantidad">Cantidad</label>
               <input type="number" id="hist-cantidad" class="hist-input" value="1000" min="0" step="10" />
+              <small id="hist-cantidad-preview" class="input-helper">Has introducido: 1.000 ptas.</small>
             </div>
 
             <div class="hist-field">
@@ -108,17 +127,37 @@
           </div>
 
           <div class="hist-result-box">
-            <span id="hist-result-label" class="result-label">Valor equivalente en la actualidad:</span>
-            <strong id="hist-resultado" class="hist-result-number">-- €</strong>
+            <div class="hist-result-top">
+              <div>
+                <span id="hist-result-label" class="result-label">Valor equivalente en la actualidad:</span>
+                <strong id="hist-resultado" class="hist-result-number">-- €</strong>
+              </div>
+              <button type="button" id="btn-copiar-hist" class="btn-copy" title="Copiar resumen y enlace">
+                📋 Copiar resultado
+              </button>
+            </div>
             <small id="hist-detalle">Selecciona una fecha y cantidad para calcular la equivalencia.</small>
+
+            <div id="hist-contexto" class="hist-context-box">
+              💡 Cargando referencia de época...
+            </div>
+
+            <div class="hist-chart-container">
+              <span class="hist-chart-title">Evolución del coste de la vida (desde la fecha elegida hasta hoy)</span>
+              <div class="hist-chart-wrapper">
+                <canvas id="hist-chart"></canvas>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <section class="card chart-card">
         <h2>Evolución del IPC anual (Últimos 12 meses)</h2>
+        <p class="chart-hint">Pasa el ratón o toca un punto para ver el detalle mensual</p>
         <div class="chart-wrapper">
           <canvas id="ipc-chart"></canvas>
+          <div id="chart-tooltip" class="chart-tooltip hidden"></div>
         </div>
       </section>
     </main>
