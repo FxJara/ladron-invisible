@@ -1,94 +1,159 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ladrón Invisible | Mira cuánto pierdes inadvertidamente</title>
-  <meta name="description" content="Mira cuánto pierdes inadvertidamente por la inflación y qué rentabilidad real necesitas tras impuestos.">
-  
-  <!-- Etiquetas para la vista previa en WhatsApp, Telegram y redes sociales -->
-  <meta property="og:title" content="Ladrón Invisible | Mira cuánto pierdes inadvertidamente">
-  <meta property="og:description" content="Calcula en tiempo real cuánto poder adquisitivo pierden tus ahorros con el IPC oficial y qué rentabilidad exige Hacienda para empatar.">
-  <meta property="og:type" content="website">
-
-  <link rel="stylesheet" href="style.css?v=7">
-  <!-- Librería ligera para dibujar el gráfico de líneas -->
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="container">
+  <div class="container">
     <header>
       <div class="logo-badge">🕵️‍♂️ MONITOR DE PODER ADQUISITIVO</div>
       <h1>Ladrón Invisible</h1>
-      <p class="subtitle">Mira cuánto pierdes inadvertidamente por la inflación y qué rentabilidad real exige Hacienda para empatar.</p>
+      <p class="subtitle">
+        Mira cuánto pierdes inadvertidamente por la inflación y qué rentabilidad real exige Hacienda para empatar.
+      </p>
     </header>
 
-    <section class="card calculator-card">
-      <div class="input-group">
+    <main>
+      <section class="card">
         <label for="amount">¿Cuánto dinero tienes ahorrado o invertido?</label>
         <div class="input-wrapper">
-          <input type="number" id="amount" value="10000" min="0" step="100" placeholder="Ej. 10000">
+          <input type="number" id="amount" value="10000" min="0" step="100" />
           <span class="currency">€</span>
         </div>
-      </div>
 
-      <div id="status-badge" class="badge loading">Conectando con el INE...</div>
+        <div id="status-badge" class="badge loading">Conectando con el INE...</div>
 
-      <div class="results-grid">
-        <div class="result-box loss">
-          <span class="result-label">Pérdidas en 12 meses</span>
-          <strong id="loss-value" class="result-number">-- €</strong>
-          <small id="real-value">Tus ahorros valen hoy como: -- €</small>
+        <div class="results-grid">
+          <div class="result-box loss">
+            <span class="result-label">Pérdidas en 12 meses</span>
+            <strong id="loss-value" class="result-number">-- €</strong>
+            <small id="real-value">Tus ahorros valen hoy como: -- €</small>
+          </div>
+
+          <div class="result-box net">
+            <span class="result-label">Ganancia LIMPIA para no perder valor</span>
+            <strong id="net-value" class="result-number">-- €</strong>
+            <small id="net-rate">Equivale al IPC actual: -- %</small>
+          </div>
         </div>
 
-        <div class="result-box net">
-          <span class="result-label">Ganancia LIMPIA para no perder valor</span>
-          <strong id="net-value" class="result-number">-- €</strong>
-          <small id="net-rate">Equivale al IPC actual: -- %</small>
+        <div class="tax-box">
+          <div class="tax-header">
+            <span class="tax-title">🏛️ Rentabilidad BRUTA necesaria (contando a Hacienda)</span>
+            <span id="tax-info" class="tax-pill">IRPF Ahorro: 19%</span>
+          </div>
+          <div class="tax-main">
+            <strong id="gross-value" class="gross-number">-- €</strong>
+            <span id="gross-rate" class="gross-rate">Necesitas una inversión al -- % TAE</span>
+          </div>
+          <p id="tax-detail" class="tax-explanation">Calculando mordida fiscal...</p>
         </div>
-      </div>
 
-      <div class="tax-box">
-        <div class="tax-header">
-          <span class="tax-title">🏛️ Rentabilidad BRUTA necesaria (contando a Hacienda)</span>
-          <span id="tax-info" class="tax-pill">IRPF Ahorro: 19%</span>
+        <!-- BOTÓN Y PANEL DE CÁLCULO HISTÓRICO -->
+        <div class="hist-toggle-container">
+          <button id="btn-toggle-historico" type="button" class="btn-historico">
+            ⏳ Calcular equivalencia histórica (Pesetas / Euros desde 1961)
+          </button>
         </div>
-        <div class="tax-main">
-          <strong id="gross-value" class="gross-number">-- €</strong>
-          <span id="gross-rate" class="gross-rate">Necesitas una inversión al -- % TAE</span>
+
+        <div id="panel-historico" class="hist-panel hidden">
+          <div class="hist-header">
+            <h3>🕰️ Máquina del Tiempo del Poder Adquisitivo</h3>
+            <span id="hist-status" class="hist-pill">Cargando serie desde 1961...</span>
+          </div>
+
+          <div class="hist-form-grid">
+            <div class="hist-field full-width">
+              <label for="hist-modo">¿Qué quieres calcular?</label>
+              <select id="hist-modo" class="hist-select">
+                <option value="pasado-a-hoy">1. Pasado → Hoy (Cuánto valdría hoy una cantidad de una fecha anterior)</option>
+                <option value="hoy-a-pasado">2. Hoy → Pasado (Cuánto habría valido en una fecha anterior una cantidad de hoy)</option>
+              </select>
+            </div>
+
+            <div class="hist-field">
+              <label for="hist-cantidad">Cantidad</label>
+              <input type="number" id="hist-cantidad" class="hist-input" value="1000" min="0" step="any" />
+            </div>
+
+            <div class="hist-field" id="hist-moneda-wrapper">
+              <label for="hist-moneda">Moneda de origen</label>
+              <select id="hist-moneda" class="hist-select">
+                <option value="EUR">Euros (€)</option>
+                <option value="ESP">Pesetas (ptas.)</option>
+              </select>
+            </div>
+
+            <div class="hist-field">
+              <label for="hist-mes">Mes</label>
+              <select id="hist-mes" class="hist-select">
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4">Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+                <option value="8">Agosto</option>
+                <option value="9">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+            </div>
+
+            <div class="hist-field">
+              <label for="hist-anio">Año</label>
+              <select id="hist-anio" class="hist-select">
+                <option value="2000">2000</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="hist-result-box">
+            <span id="hist-result-label" class="result-label">Valor equivalente en la actualidad:</span>
+            <strong id="hist-resultado" class="hist-result-number">-- €</strong>
+            <p id="hist-detalle" class="tax-explanation">Selecciona una fecha y cantidad para calcular la equivalencia.</p>
+          </div>
         </div>
-        <p id="tax-detail" class="tax-explanation">Calculando mordida fiscal...</p>
-      </div>
-    </section>
+      </section>
 
-    <section class="card chart-card">
-      <h2>Evolución del IPC anual (Últimos 12 meses)</h2>
-      <div class="chart-wrapper">
-        <canvas id="ipc-chart" style="display:block; width:100%; height:260px;"></canvas>
-      </div>
-    </section>
+      <section class="card chart-card">
+        <h2>Evolución del IPC anual (Últimos 12 meses)</h2>
+        <div class="chart-wrapper">
+          <canvas id="ipc-chart"></canvas>
+        </div>
+      </section>
 
-    <section class="card table-card">
-      <h2>Detalle mensual oficial (INE)</h2>
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Mes</th>
-              <th>IPC Anual</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody id="ipc-table-body">
-            <tr><td colspan="3">Cargando datos oficiales...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+      <section class="card">
+        <h2>Detalle mensual oficial (INE)</h2>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Mes</th>
+                <th>IPC Anual</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="ipc-table-body">
+              <tr>
+                <td colspan="3">Cargando datos oficiales...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
 
     <footer>
       <p><strong>Ladrón Invisible</strong> • Datos oficiales en tiempo real del INE (España) y tramos IRPF del ahorro.</p>
     </footer>
-  </main>
-  <script src="app.js"></script>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
