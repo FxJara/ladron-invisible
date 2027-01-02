@@ -1,4 +1,3 @@
-// Versión 6.4 - Sintaxis verificada para app.js
 const INE_HOST = "https://servicios." + "ine.es";
 const INE_PATH = "/wstempus/js/ES";
 const INE_BASE = INE_HOST + INE_PATH;
@@ -21,7 +20,6 @@ let ultimosDatosAsc = [];
 let mapaIndicesHistoricos = {};
 let ultimoIndiceDisponible = null;
 
-// Elementos principales
 const amountInput = document.getElementById("amount");
 const statusBadge = document.getElementById("status-badge");
 const lossValueEl = document.getElementById("loss-value");
@@ -34,7 +32,6 @@ const taxInfoEl = document.getElementById("tax-info");
 const taxDetailEl = document.getElementById("tax-detail");
 const tableBodyEl = document.getElementById("ipc-table-body");
 
-// Elementos de la calculadora histórica
 const btnToggleHist = document.getElementById("btn-toggle-historico");
 const panelHist = document.getElementById("panel-historico");
 const histStatusEl = document.getElementById("hist-status");
@@ -66,7 +63,6 @@ function formatPesetas(num) {
 
 function calcularBrutoDesdeNeto(netoDeseado) {
   if (netoDeseado <= 0) return { bruto: 0, impuestos: 0, tipoMaximo: 19 };
-
   const tramos = [
     { limiteBruto: 6000, tipo: 0.19 },
     { limiteBruto: 44000, tipo: 0.21 },
@@ -74,7 +70,6 @@ function calcularBrutoDesdeNeto(netoDeseado) {
     { limiteBruto: 100000, tipo: 0.27 },
     { limiteBruto: Infinity, tipo: 0.30 }
   ];
-
   let netoRestante = netoDeseado;
   let brutoTotal = 0;
   let tipoAplicado = 19;
@@ -82,7 +77,6 @@ function calcularBrutoDesdeNeto(netoDeseado) {
   for (const tramo of tramos) {
     const netoMaximoTramo = tramo.limiteBruto * (1 - tramo.tipo);
     tipoAplicado = Math.round(tramo.tipo * 100);
-
     if (netoRestante <= netoMaximoTramo) {
       brutoTotal += netoRestante / (1 - tramo.tipo);
       break;
@@ -91,31 +85,22 @@ function calcularBrutoDesdeNeto(netoDeseado) {
       netoRestante -= netoMaximoTramo;
     }
   }
-
-  return {
-    bruto: brutoTotal,
-    impuestos: brutoTotal - netoDeseado,
-    tipoMaximo: tipoAplicado
-  };
+  return { bruto: brutoTotal, impuestos: brutoTotal - netoDeseado, tipoMaximo: tipoAplicado };
 }
 
 function calcular() {
   const capital = parseFloat(amountInput.value) || 0;
   const tasa = ultimoIPC / 100;
-
   const valorReal = capital / (1 + tasa);
   const perdidaPoderAdquisitivo = capital - valorReal;
   const gananciaNetaNecesaria = capital * tasa;
-
   const fiscal = calcularBrutoDesdeNeto(gananciaNetaNecesaria);
   const taeBrutaNecesaria = capital > 0 ? (fiscal.bruto / capital) * 100 : 0;
 
   lossValueEl.textContent = `-${formatEuro(perdidaPoderAdquisitivo)}`;
   realValueEl.textContent = `Con tus ${formatEuro(capital)} actuales, puedes comprar lo mismo que comprabas hace un año con ${formatEuro(valorReal)}`;
-
   netValueEl.textContent = `+${formatEuro(gananciaNetaNecesaria)}`;
   netRateEl.textContent = `Equivale al IPC actual: ${ultimoIPC.toFixed(1).replace(".", ",")} %`;
-
   grossValueEl.textContent = `+${formatEuro(fiscal.bruto)}`;
   grossRateEl.textContent = `Exige un ${taeBrutaNecesaria.toFixed(2).replace(".", ",")} % TAE bruto`;
   taxInfoEl.textContent = `Tramo marginal IRPF: ${fiscal.tipoMaximo}%`;
@@ -124,7 +109,6 @@ function calcular() {
 
 function calcularHistorico() {
   if (!histResultadoEl) return;
-
   const modo = histModoEl.value;
   const cantidad = parseFloat(histCantidadEl.value) || 0;
   const moneda = histMonedaEl.value;
@@ -159,7 +143,6 @@ function calcularHistorico() {
   if (modo === "pasado-a-hoy") {
     const eurosEnPasado = moneda === "ESP" ? cantidad / FACTOR_PESETA : cantidad;
     const eurosHoy = eurosEnPasado * ratioInflacion;
-
     const textoOrigen = moneda === "ESP"
       ? `${formatPesetas(cantidad)} (${formatEuro(eurosEnPasado)})`
       : formatEuro(cantidad);
@@ -219,7 +202,6 @@ function dibujarGraficoNativo(datos) {
   const padRight = 20;
   const padTop = 28;
   const padBottom = 35;
-
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
@@ -229,7 +211,6 @@ function dibujarGraficoNativo(datos) {
   const rango = maxVal - minVal || 1;
 
   ctx.clearRect(0, 0, width, height);
-
   ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
@@ -238,14 +219,12 @@ function dibujarGraficoNativo(datos) {
   for (let i = 0; i <= pasos; i++) {
     const val = minVal + (rango * i) / pasos;
     const y = padTop + plotH - (plotH * i) / pasos;
-
     ctx.strokeStyle = "#334155";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padLeft, y);
     ctx.lineTo(width - padRight, y);
     ctx.stroke();
-
     ctx.fillStyle = "#94a3b8";
     ctx.fillText(val.toFixed(1).replace(".", ",") + "%", padLeft - 8, y);
   }
@@ -281,3 +260,10 @@ function dibujarGraficoNativo(datos) {
   puntos.forEach((p, idx) => {
     ctx.beginPath();
     ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#f87171";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#f8fafc";
