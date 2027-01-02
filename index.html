@@ -4,16 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ladrón Invisible | Mira cuánto pierdes inadvertidamente</title>
-  <link rel="stylesheet" href="style.css?v=8.1" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
     <header>
       <div class="logo-badge">🕵️‍♂️ MONITOR DE PODER ADQUISITIVO</div>
       <h1>Ladrón Invisible</h1>
-      <p class="subtitle">
-        Mira cuánto pierdes inadvertidamente por la inflación y qué rentabilidad real exige Hacienda para empatar.
-      </p>
+      <p class="subtitle">Mira cuánto pierdes inadvertidamente por la inflación y qué rentabilidad real exige Hacienda para empatar.</p>
     </header>
 
     <main>
@@ -32,7 +30,6 @@
             <strong id="loss-value" class="result-number">-- €</strong>
             <small id="real-value">Tus ahorros valen hoy como: -- €</small>
           </div>
-
           <div class="result-box net">
             <span class="result-label">Ganancia LIMPIA para no perder valor</span>
             <strong id="net-value" class="result-number">-- €</strong>
@@ -52,12 +49,14 @@
           <p id="tax-detail" class="tax-explanation">Calculando mordida fiscal...</p>
         </div>
 
+        <!-- BOTÓN CALCULADORA HISTÓRICA -->
         <div class="hist-toggle-container">
-          <button id="btn-toggle-historico" type="button" class="btn-historico">
+          <button type="button" id="btn-toggle-historico" class="btn-historico">
             ⏳ Calcular equivalencia histórica (desde 1961)
           </button>
         </div>
 
+        <!-- PANEL DESPLEGABLE CALCULADORA HISTÓRICA -->
         <div id="panel-historico" class="hist-panel hidden">
           <div class="hist-header">
             <h3>🕰️ Máquina del Tiempo del Poder Adquisitivo</h3>
@@ -72,14 +71,14 @@
           <div class="hist-form-grid">
             <div class="hist-field">
               <label for="hist-cantidad">Cantidad</label>
-              <input type="number" id="hist-cantidad" class="hist-input" value="1000" min="0" step="any" />
+              <input type="number" id="hist-cantidad" class="hist-input" value="1000" min="0" step="10" />
             </div>
 
             <div class="hist-field" id="hist-moneda-wrapper">
               <label for="hist-moneda">Moneda</label>
               <select id="hist-moneda" class="hist-select">
-                <option value="EUR">Euros (€)</option>
                 <option value="ESP">Pesetas (ptas.)</option>
+                <option value="EUR">Euros (€)</option>
               </select>
             </div>
 
@@ -104,7 +103,7 @@
             <div class="hist-field">
               <label for="hist-anio">Año</label>
               <select id="hist-anio" class="hist-select">
-                <option value="2000">2000</option>
+                <option value="1995">1995</option>
               </select>
             </div>
           </div>
@@ -112,7 +111,7 @@
           <div class="hist-result-box">
             <span id="hist-result-label" class="result-label">Valor equivalente en la actualidad:</span>
             <strong id="hist-resultado" class="hist-result-number">-- €</strong>
-            <p id="hist-detalle" class="tax-explanation">Selecciona una fecha y cantidad para calcular la equivalencia.</p>
+            <small id="hist-detalle">Selecciona una fecha y cantidad para calcular la equivalencia.</small>
           </div>
         </div>
       </section>
@@ -123,26 +122,6 @@
           <canvas id="ipc-chart"></canvas>
         </div>
       </section>
-
-      <section class="card">
-        <h2>Detalle mensual oficial (INE)</h2>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Mes</th>
-                <th>IPC Anual</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody id="ipc-table-body">
-              <tr>
-                <td colspan="3">Cargando datos oficiales...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
     </main>
 
     <footer>
@@ -150,6 +129,7 @@
     </footer>
   </div>
 
-  <script src="app.js?v=8.1"></script>
+  <script src="app.js"></script>
 </body>
 </html>
+
