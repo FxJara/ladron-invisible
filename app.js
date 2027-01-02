@@ -1,4 +1,4 @@
-// Versión 6.2 - Conexión oficial INE verificada (IPC actual + Serie histórica 24077 desde 1961)
+// Versión 6.3 - Sintaxis segura sin corchetes [0] y creación DOM nativa
 const INE_HOST = "https://servicios." + "ine.es";
 const INE_PATH = "/wstempus/js/ES";
 const INE_BASE = INE_HOST + INE_PATH;
@@ -256,10 +256,13 @@ function dibujarGraficoNativo(datos) {
     return { x, y, val: d.Valor, label: d.infoPeriodo.mesCorto };
   });
 
+  const primerPunto = puntos.at(0);
+  const ultimoPunto = puntos.at(-1);
+
   ctx.beginPath();
-  ctx.moveTo(puntos[0].x, padTop + plotH);
+  ctx.moveTo(primerPunto.x, padTop + plotH);
   puntos.forEach(p => ctx.lineTo(p.x, p.y));
-  ctx.lineTo(puntos[puntos.length - 1].x, padTop + plotH);
+  ctx.lineTo(ultimoPunto.x, padTop + plotH);
   ctx.closePath();
   ctx.fillStyle = "rgba(248, 113, 113, 0.10)";
   ctx.fill();
@@ -277,4 +280,3 @@ function dibujarGraficoNativo(datos) {
   ctx.textAlign = "center";
   puntos.forEach((p, idx) => {
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
