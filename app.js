@@ -1,4 +1,4 @@
-// Versión 6.1 - Corrección de índices de array, tabla HTML y fallback histórico INE
+// Versión 6.2 - Conexión oficial INE verificada (IPC actual + Serie histórica 24077 desde 1961)
 const INE_HOST = "https://servicios." + "ine.es";
 const INE_PATH = "/wstempus/js/ES";
 const INE_BASE = INE_HOST + INE_PATH;
@@ -278,4 +278,3 @@ function dibujarGraficoNativo(datos) {
   puntos.forEach((p, idx) => {
     ctx.beginPath();
     ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#f87171";
