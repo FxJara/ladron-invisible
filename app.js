@@ -1,7 +1,8 @@
-// Versión 5.1 - Gráfico nativo integrado, conexión oficial INE y texto actualizado
+// Versión 6.0 - Gráfico nativo integrado, conexión oficial INE y calculadora histórica (1961-actualidad)
 const INE_HOST = "https://servicios." + "ine.es";
 const INE_PATH = "/wstempus/js/ES";
 const INE_BASE = INE_HOST + INE_PATH;
+const FACTOR_PESETA = 166.386;
 
 const MESES = {
   1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril",
@@ -17,7 +18,10 @@ const MESES_CORTOS = {
 
 let ultimoIPC = 3.5;
 let ultimosDatosAsc = [];
+let mapaIndicesHistoricos = {};
+let ultimoIndiceDisponible = null;
 
+// Elementos principales
 const amountInput = document.getElementById("amount");
 const statusBadge = document.getElementById("status-badge");
 const lossValueEl = document.getElementById("loss-value");
@@ -30,6 +34,20 @@ const taxInfoEl = document.getElementById("tax-info");
 const taxDetailEl = document.getElementById("tax-detail");
 const tableBodyEl = document.getElementById("ipc-table-body");
 
+// Elementos de la calculadora histórica
+const btnToggleHist = document.getElementById("btn-toggle-historico");
+const panelHist = document.getElementById("panel-historico");
+const histStatusEl = document.getElementById("hist-status");
+const histModoEl = document.getElementById("hist-modo");
+const histCantidadEl = document.getElementById("hist-cantidad");
+const histMonedaWrapperEl = document.getElementById("hist-moneda-wrapper");
+const histMonedaEl = document.getElementById("hist-moneda");
+const histMesEl = document.getElementById("hist-mes");
+const histAnioEl = document.getElementById("hist-anio");
+const histResultLabelEl = document.getElementById("hist-result-label");
+const histResultadoEl = document.getElementById("hist-resultado");
+const histDetalleEl = document.getElementById("hist-detalle");
+
 function formatEuro(num) {
   return new Intl.NumberFormat("es-ES", {
     style: "currency",
@@ -37,6 +55,13 @@ function formatEuro(num) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   }).format(num);
+}
+
+function formatPesetas(num) {
+  return new Intl.NumberFormat("es-ES", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(num) + " ptas.";
 }
 
 function calcularBrutoDesdeNeto(netoDeseado) {
@@ -97,9 +122,68 @@ function calcular() {
   taxDetailEl.textContent = `De esos ${formatEuro(fiscal.bruto)}, Hacienda se quedará ${formatEuro(fiscal.impuestos)} en impuestos y te quedarán ${formatEuro(gananciaNetaNecesaria)} limpios para empatar con la inflación.`;
 }
 
+function calcularHistorico() {
+  if (!histResultadoEl) return;
+
+  const modo = histModoEl.value;
+  const cantidad = parseFloat(histCantidadEl.value) || 0;
+  const moneda = histMonedaEl.value;
+  const mes = parseInt(histMesEl.value, 10);
+  const anio = parseInt(histAnioEl.value, 10);
+
+  // Ajustar interfaz según el modo elegido
+  if (modo === "pasado-a-hoy") {
+    histMonedaWrapperEl.style.display = "block";
+    histResultLabelEl.textContent = "Valor equivalente en la actualidad (en euros):";
+  } else {
+    histMonedaWrapperEl.style.display = "none";
+    histResultLabelEl.textContent = `Valor equivalente en ${MESES[mes]} de ${anio}:`;
+  }
+
+  if (!ultimoIndiceDisponible) {
+    histResultadoEl.textContent = "Cargando índices...";
+    return;
+  }
+
+  const clave = `${anio}-${mes}`;
+  const datoPasado = mapaIndicesHistoricos[clave];
+
+  if (!datoPasado) {
+    histResultadoEl.textContent = "Fecha no disponible";
+    histDetalleEl.textContent = `El INE aún no ha publicado datos para ${MESES[mes]} de ${anio} (el último disponible es ${ultimoIndiceDisponible.etiqueta}).`;
+    return;
+  }
+
+  const ratioInflacion = ultimoIndiceDisponible.valor / datoPasado.valor;
+  const variacionPorcentual = (ratioInflacion - 1) * 100;
+
+  if (modo === "pasado-a-hoy") {
+    const eurosEnPasado = moneda === "ESP" ? cantidad / FACTOR_PESETA : cantidad;
+    const eurosHoy = eurosEnPasado * ratioInflacion;
+
+    const textoOrigen = moneda === "ESP"
+      ? `${formatPesetas(cantidad)} (${formatEuro(eurosEnPasado)})`
+      : formatEuro(cantidad);
+
+    histResultadoEl.textContent = formatEuro(eurosHoy);
+    histDetalleEl.textContent = `${textoOrigen} en ${MESES[mes]} de ${anio} equivalen hoy (${ultimoIndiceDisponible.etiqueta}) a ${formatEuro(eurosHoy)}. Variación acumulada del IPC: ${variacionPorcentual >= 0 ? "+" : ""}${variacionPorcentual.toFixed(1).replace(".", ",")}%.`;
+  } else {
+    const eurosEnPasado = cantidad / ratioInflacion;
+    const pesetasEnPasado = eurosEnPasado * FACTOR_PESETA;
+
+    if (anio < 2002) {
+      histResultadoEl.textContent = `${formatPesetas(pesetasEnPasado)} (${formatEuro(eurosEnPasado)})`;
+    } else {
+      histResultadoEl.textContent = `${formatEuro(eurosEnPasado)} (${formatPesetas(pesetasEnPasado)})`;
+    }
+    histDetalleEl.textContent = `${formatEuro(cantidad)} de hoy (${ultimoIndiceDisponible.etiqueta}) tenían el mismo poder de compra que esa cantidad en ${MESES[mes]} de ${anio}.`;
+  }
+}
+
 function extraerPeriodo(item) {
   if (item.Anyo && item.FK_Periodo && MESES[item.FK_Periodo]) {
     return {
+      mesNum: item.FK_Periodo,
       mes: MESES[item.FK_Periodo],
       mesCorto: `${MESES_CORTOS[item.FK_Periodo]} ${String(item.Anyo).slice(-2)}`,
       anio: item.Anyo,
@@ -110,6 +194,7 @@ function extraerPeriodo(item) {
   const m = fecha.getUTCMonth() + 1;
   const y = fecha.getUTCFullYear();
   return {
+    mesNum: m,
     mes: MESES[m],
     mesCorto: `${MESES_CORTOS[m]} ${String(y).slice(-2)}`,
     anio: y,
@@ -192,87 +277,3 @@ function dibujarGraficoNativo(datos) {
 
   ctx.textAlign = "center";
   puntos.forEach((p, idx) => {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#f87171";
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(p.val.toFixed(1).replace(".", ","), p.x, p.y - 12);
-
-    if (width >= 480 || idx % 2 === 0 || idx === puntos.length - 1) {
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(p.label, p.x, padTop + plotH + 18);
-    }
-  });
-}
-
-async function cargarDatosINE() {
-  try {
-    const resTablas = await fetch(`${INE_BASE}/TABLAS_OPERACION/IPC`);
-    if (!resTablas.ok) throw new Error("No se pudo leer el catálogo del INE");
-    const listaTablas = await resTablas.json();
-
-    const tablasNacionales = listaTablas
-      .filter(t => t.Nombre && t.Nombre.toLowerCase().includes("índices nacionales: general"))
-      .sort((a, b) => b.Id - a.Id);
-
-    const idTablaActual = tablasNacionales.length > 0 ? tablasNacionales[0].Id : 76123;
-
-    const resDatos = await fetch(`${INE_BASE}/DATOS_TABLA/${idTablaActual}?nult=12&det=2`);
-    if (!resDatos.ok) throw new Error("Error descargando datos de la tabla");
-    const series = await resDatos.json();
-
-    const serieGeneral = series.find(s =>
-      s.Nombre &&
-      s.Nombre.toLowerCase().includes("general") &&
-      s.Nombre.toLowerCase().includes("variación anual") &&
-      !s.Nombre.toLowerCase().includes("subyacente")
-    ) || series[0];
-
-    if (!serieGeneral || !serieGeneral.Data) throw new Error("Serie no encontrada");
-
-    const datosDesc = serieGeneral.Data
-      .map(d => ({ ...d, infoPeriodo: extraerPeriodo(d) }))
-      .sort((a, b) => b.infoPeriodo.orden - a.infoPeriodo.orden);
-
-    if (datosDesc.length > 0) {
-      ultimoIPC = datosDesc[0].Valor;
-      const p = datosDesc[0].infoPeriodo;
-      statusBadge.textContent = `Dato oficial INE: ${ultimoIPC.toFixed(1).replace(".", ",")}% (${p.mes} ${p.anio})`;
-      statusBadge.className = "badge ok";
-    }
-
-    tableBodyEl.innerHTML = "";
-    datosDesc.forEach(item => {
-      const p = item.infoPeriodo;
-      const valor = `${item.Valor.toFixed(1).replace(".", ",")} %`;
-      const estado = item.Secreto ? "Adelantado" : "Definitivo";
-
-      const row = `<tr>
-        <td><strong>${p.mes} ${p.anio}</strong></td>
-        <td>${valor}</td>
-        <td>${estado}</td>
-      </tr>`;
-      tableBodyEl.insertAdjacentHTML("beforeend", row);
-    });
-
-    calcular();
-
-    ultimosDatosAsc = [...datosDesc].reverse();
-    dibujarGraficoNativo(ultimosDatosAsc);
-  } catch (error) {
-    statusBadge.textContent = "Sin conexión con el INE (mostrando último dato conocido: 3,5%)";
-    statusBadge.className = "badge error";
-    calcular();
-  }
-}
-
-window.addEventListener("resize", () => dibujarGraficoNativo(ultimosDatosAsc));
-amountInput.addEventListener("input", calcular);
-cargarDatosINE();
