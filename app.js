@@ -29,7 +29,8 @@ const btnModoHoyPasado = document.getElementById("btn-modo-hoy-pasado");
 const histCantidadEl = document.getElementById("hist-cantidad");
 const histMonedaWrapperEl = document.getElementById("hist-moneda-wrapper");
 const histMonedaEl = document.getElementById("hist-moneda");
-const histFechaEl = document.getElementById("hist-fecha");
+const histMesEl = document.getElementById("hist-mes");
+const histAnioEl = document.getElementById("hist-anio");
 const histResultLabelEl = document.getElementById("hist-result-label");
 const histResultadoEl = document.getElementById("hist-resultado");
 const histDetalleEl = document.getElementById("hist-detalle");
@@ -75,19 +76,12 @@ function calcular() {
   taxDetailEl.textContent = `De esos ${formatEuro(fiscal.bruto)}, Hacienda se quedará ${formatEuro(fiscal.impuestos)} en impuestos y te quedarán ${formatEuro(gananciaNetaNecesaria)} limpios para empatar con la inflación.`;
 }
 function calcularHistorico() {
-  if (!histResultadoEl || !histFechaEl) return;
+  if (!histResultadoEl || !histMesEl || !histAnioEl) return;
   const cantidad = parseFloat(histCantidadEl.value) || 0;
-  const valorFecha = histFechaEl.value || "1985-01";
-  const partes = valorFecha.split("-");
-  const anio = parseInt(partes[0], 10);
-  const mes = parseInt(partes[1], 10);
-
-  if (!anio || !mes || !MESES[mes]) {
-    histResultadoEl.textContent = "Selecciona una fecha válida";
-    return;
-  }
-
+  const mes = parseInt(histMesEl.value, 10);
+  const anio = parseInt(histAnioEl.value, 10);
   const esAnteriorEuro = anio < 2002;
+
   if (modoHistorico === "pasado-a-hoy" && esAnteriorEuro) {
     histMonedaWrapperEl.style.display = "block";
   } else {
@@ -96,6 +90,7 @@ function calcularHistorico() {
   }
 
   const moneda = esAnteriorEuro ? histMonedaEl.value : "EUR";
+
   histResultLabelEl.textContent = modoHistorico === "pasado-a-hoy"
     ? "Valor equivalente en la actualidad (último dato actualizado):"
     : `Valor equivalente en ${MESES[mes]} de ${anio}:`;
@@ -255,10 +250,10 @@ async function cargarHistoricoINE(listaTablas) {
         serieIndice.Data.forEach(d => {
           if (d.Valor === null || d.Valor === undefined) return;
           const p = extraerPeriodo(d);
-          mapaTemp[`${p.anio}-${p.mesNum}`] = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}`, anio: p.anio, mes: p.mesNum };
+          mapaTemp[`${p.anio}-${p.mesNum}`] = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
           if (p.orden > maxOrdenTemp) {
             maxOrdenTemp = p.orden;
-            ultimoTemp = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}`, anio: p.anio, mes: p.mesNum };
+            ultimoTemp = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
           }
           if (p.anio < minAnioTemp) minAnioTemp = p.anio;
           if (p.anio > maxAnioTemp) maxAnioTemp = p.anio;
@@ -294,10 +289,10 @@ async function cargarHistoricoINE(listaTablas) {
       serieMod.Data.forEach(d => {
         if (d.Valor === null || d.Valor === undefined) return;
         const p = extraerPeriodo(d);
-        mapaMod[`${p.anio}-${p.mesNum}`] = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}`, anio: p.anio, mes: p.mesNum };
+        mapaMod[`${p.anio}-${p.mesNum}`] = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
         if (p.orden > maxOrdenMod) {
           maxOrdenMod = p.orden;
-          ultimoIndiceDisponible = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}`, anio: p.anio, mes: p.mesNum };
+          ultimoIndiceDisponible = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
         }
       });
 
@@ -305,7 +300,7 @@ async function cargarHistoricoINE(listaTablas) {
       serieAnt.Data.forEach(d => {
         if (d.Valor === null || d.Valor === undefined) return;
         const p = extraerPeriodo(d);
-        mapaAnt[`${p.anio}-${p.mesNum}`] = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}`, anio: p.anio, mes: p.mesNum };
+        mapaAnt[`${p.anio}-${p.mesNum}`] = { valor: d.Valor, etiqueta: `${p.mes} ${p.anio}` };
       });
 
       const refMod = mapaMod["2002-1"] || mapaMod["2001-12"];
@@ -317,26 +312,29 @@ async function cargarHistoricoINE(listaTablas) {
         if (!mapaIndicesHistoricos[clave]) {
           mapaIndicesHistoricos[clave] = {
             valor: dato.valor * factorEnlace,
-            etiqueta: dato.etiqueta,
-            anio: dato.anio,
-            mes: dato.mes
+            etiqueta: dato.etiqueta
           };
         }
       });
     }
 
-    let minAnio = 9999;
+    let minAnio = 9999, maxAnio = 0;
     Object.keys(mapaIndicesHistoricos).forEach(clave => {
       const y = parseInt(clave.split("-")[0], 10);
       if (y < minAnio) minAnio = y;
+      if (y > maxAnio) maxAnio = y;
     });
 
-    if (histFechaEl && ultimoIndiceDisponible) {
-      histFechaEl.min = `${minAnio}-01`;
-      const mesMaxStr = String(ultimoIndiceDisponible.mes).padStart(2, "0");
-      histFechaEl.max = `${ultimoIndiceDisponible.anio}-${mesMaxStr}`;
+    if (histAnioEl && minAnio <= maxAnio) {
+      histAnioEl.innerHTML = "";
+      for (let y = maxAnio; y >= minAnio; y--) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        if (y === 1985) opt.selected = true;
+        histAnioEl.appendChild(opt);
+      }
     }
-
     if (histStatusEl && ultimoIndiceDisponible) {
       histStatusEl.textContent = `Ene ${minAnio} – ${ultimoIndiceDisponible.etiqueta} (último actualizado)`;
     }
@@ -411,7 +409,7 @@ if (btnModoPasadoHoy && btnModoHoyPasado) {
   });
 }
 
-[histCantidadEl, histMonedaEl, histFechaEl].forEach(el => {
+[histCantidadEl, histMonedaEl, histMesEl, histAnioEl].forEach(el => {
   if (el) { el.addEventListener("input", calcularHistorico); el.addEventListener("change", calcularHistorico); }
 });
 
