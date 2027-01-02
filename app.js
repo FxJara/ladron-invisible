@@ -1,4 +1,4 @@
-// Versión 6.3 - Sintaxis segura sin corchetes [0] y creación DOM nativa
+// Versión 6.4 - Sintaxis verificada para app.js
 const INE_HOST = "https://servicios." + "ine.es";
 const INE_PATH = "/wstempus/js/ES";
 const INE_BASE = INE_HOST + INE_PATH;
@@ -280,3 +280,4 @@ function dibujarGraficoNativo(datos) {
   ctx.textAlign = "center";
   puntos.forEach((p, idx) => {
     ctx.beginPath();
+    ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
