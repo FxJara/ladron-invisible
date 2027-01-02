@@ -148,6 +148,124 @@ small { font-size: 0.82rem; color: var(--muted); display: block; }
 }
 .tax-explanation { font-size: 0.86rem; color: #cbd5e1; }
 
+/* --- ESTILOS PARA LA CALCULADORA HISTÓRICA --- */
+.hist-toggle-container {
+  margin-top: 1.25rem;
+}
+
+.btn-historico {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  background-color: var(--surface-alt);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn-historico:hover {
+  background-color: rgba(56, 189, 248, 0.14);
+}
+
+.btn-historico:active {
+  transform: scale(0.99);
+}
+
+.hist-panel {
+  margin-top: 1.25rem;
+  padding: 1.35rem;
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.hist-panel.hidden {
+  display: none;
+}
+
+.hist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.hist-header h3 {
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.hist-pill {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.hist-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  margin-bottom: 1.15rem;
+}
+
+.hist-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.hist-field label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+
+.hist-select,
+.hist-panel input[type="number"].hist-input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background-color: var(--surface);
+  color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+}
+
+.hist-select:focus,
+.hist-panel input[type="number"].hist-input:focus {
+  border-color: var(--accent);
+}
+
+.hist-result-box {
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem;
+}
+
+.hist-result-number {
+  display: block;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #34d399;
+  margin-bottom: 0.35rem;
+}
+
+@media (max-width: 600px) {
+  .hist-form-grid { grid-template-columns: 1fr; }
+}
+
 h2 { font-size: 1.15rem; margin-bottom: 1rem; color: #f8fafc; }
 .chart-card { overflow: hidden; }
 .chart-wrapper {
