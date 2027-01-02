@@ -1,4 +1,4 @@
-// Versión 6.0 - Gráfico nativo integrado, conexión oficial INE y calculadora histórica (1961-actualidad)
+// Versión 6.1 - Corrección de índices de array, tabla HTML y fallback histórico INE
 const INE_HOST = "https://servicios." + "ine.es";
 const INE_PATH = "/wstempus/js/ES";
 const INE_BASE = INE_HOST + INE_PATH;
@@ -131,7 +131,6 @@ function calcularHistorico() {
   const mes = parseInt(histMesEl.value, 10);
   const anio = parseInt(histAnioEl.value, 10);
 
-  // Ajustar interfaz según el modo elegido
   if (modo === "pasado-a-hoy") {
     histMonedaWrapperEl.style.display = "block";
     histResultLabelEl.textContent = "Valor equivalente en la actualidad (en euros):";
@@ -277,3 +276,6 @@ function dibujarGraficoNativo(datos) {
 
   ctx.textAlign = "center";
   puntos.forEach((p, idx) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#f87171";
