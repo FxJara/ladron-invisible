@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ladrón Invisible | Mira cuánto pierdes inadvertidamente</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=8.1" />
 </head>
 <body>
   <div class="container">
@@ -52,10 +52,9 @@
           <p id="tax-detail" class="tax-explanation">Calculando mordida fiscal...</p>
         </div>
 
-        <!-- BOTÓN Y PANEL DE CÁLCULO HISTÓRICO -->
         <div class="hist-toggle-container">
           <button id="btn-toggle-historico" type="button" class="btn-historico">
-            ⏳ Calcular equivalencia histórica (Pesetas / Euros desde 1961)
+            ⏳ Calcular equivalencia histórica (desde 1961)
           </button>
         </div>
 
@@ -65,22 +64,19 @@
             <span id="hist-status" class="hist-pill">Cargando serie desde 1961...</span>
           </div>
 
-          <div class="hist-form-grid">
-            <div class="hist-field full-width">
-              <label for="hist-modo">¿Qué quieres calcular?</label>
-              <select id="hist-modo" class="hist-select">
-                <option value="pasado-a-hoy">1. Pasado → Hoy (Cuánto valdría hoy una cantidad de una fecha anterior)</option>
-                <option value="hoy-a-pasado">2. Hoy → Pasado (Cuánto habría valido en una fecha anterior una cantidad de hoy)</option>
-              </select>
-            </div>
+          <div class="hist-mode-buttons">
+            <button type="button" id="btn-modo-pasado-hoy" class="mode-btn active">del Pasado a Hoy</button>
+            <button type="button" id="btn-modo-hoy-pasado" class="mode-btn">de Hoy al Pasado</button>
+          </div>
 
+          <div class="hist-form-grid">
             <div class="hist-field">
               <label for="hist-cantidad">Cantidad</label>
               <input type="number" id="hist-cantidad" class="hist-input" value="1000" min="0" step="any" />
             </div>
 
             <div class="hist-field" id="hist-moneda-wrapper">
-              <label for="hist-moneda">Moneda de origen</label>
+              <label for="hist-moneda">Moneda</label>
               <select id="hist-moneda" class="hist-select">
                 <option value="EUR">Euros (€)</option>
                 <option value="ESP">Pesetas (ptas.)</option>
@@ -154,6 +150,6 @@
     </footer>
   </div>
 
-  <script src="app.js?v=7.0"></script>
+  <script src="app.js?v=8.1"></script>
 </body>
 </html>
