@@ -260,6 +260,10 @@ small { font-size: 0.82rem; color: var(--muted); display: block; }
   margin-bottom: 1.15rem;
 }
 
+.hist-field.full-width {
+  grid-column: 1 / -1;
+}
+
 .hist-field label {
   font-size: 0.85rem;
   color: var(--muted);
@@ -267,7 +271,8 @@ small { font-size: 0.82rem; color: var(--muted); display: block; }
 }
 
 .hist-select,
-.hist-panel input[type="number"].hist-input {
+.hist-panel input[type="number"].hist-input,
+.hist-panel input[type="month"].hist-input {
   width: 100%;
   padding: 0.65rem 0.85rem;
   font-size: 1rem;
@@ -277,10 +282,13 @@ small { font-size: 0.82rem; color: var(--muted); display: block; }
   border: 1px solid var(--border);
   border-radius: 8px;
   outline: none;
+  color-scheme: dark;
+  cursor: pointer;
 }
 
 .hist-select:focus,
-.hist-panel input[type="number"].hist-input:focus {
+.hist-panel input[type="number"].hist-input:focus,
+.hist-panel input[type="month"].hist-input:focus {
   border-color: var(--accent);
 }
 
